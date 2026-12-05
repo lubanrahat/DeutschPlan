@@ -1,0 +1,1 @@
+ALTER TABLE "vocabulary" ADD COLUMN "fsrs_stability_fast" real DEFAULT 0 NOT NULL;
