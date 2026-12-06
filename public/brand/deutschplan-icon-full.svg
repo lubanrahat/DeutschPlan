@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" role="img" aria-label="DeutschPlan">
+  <defs>
+    <linearGradient id="dp-bg" x1="6" y1="3" x2="43" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#19ab8c"/><stop offset=".52" stop-color="#0d7a63"/><stop offset="1" stop-color="#06483a"/>
+    </linearGradient>
+    <radialGradient id="dp-glow" cx="0" cy="0" r="1" gradientTransform="translate(13 9) rotate(45) scale(31)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".3"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="48" height="48" fill="url(#dp-bg)"/>
+  <rect width="48" height="48" fill="url(#dp-glow)"/>
+  <path d="M17.8 30.2 14.9 37.1l10.2-5.4Z" fill="#f8fffc" stroke="#f8fffc" stroke-width="2.2" stroke-linejoin="round"/>
+  <rect x="10.1" y="9.2" width="27.8" height="22" rx="11" fill="#f8fffc"/>
+  <path d="M16.1 25.3h5.3v-4h5.1v-4h3.4" fill="none" stroke="#0b6a56" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30.1 14.6 33.6 17.3l-3.5 2.7Z" fill="#e8a516"/>
+</svg>

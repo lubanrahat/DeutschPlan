@@ -1,5 +1,10 @@
 # DeutschPlan
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/deutschplan-logo-dark.png" />
+  <img src="public/brand/deutschplan-logo-light.png" alt="DeutschPlan" width="360" />
+</picture>
+
 A premium, full-stack German-learning planner for A1 → C1. Roadmap, daily
 planning, tasks, FSRS flashcards, grammar drills, study timer, analytics and a
 resource library — all backed by PostgreSQL and computed from your real records.
@@ -212,10 +217,22 @@ Tests use a placeholder `DATABASE_URL` and never connect to a real database.
 ## Documentation
 
 - **[API reference](docs/api.md)** — every `/api/v1` route, payloads and errors.
+- **[Brand guide](public/brand/README.md)** — logo files, colours and usage rules.
+
+## Brand
+
+The mark is a speech bubble with an A1 → C1 route climbing to an amber arrow.
+Source SVGs, raster lockups and platform icons live in
+[`public/brand`](public/brand); the in-app lockup is
+[`src/components/brand.tsx`](src/components/brand.tsx).
 
 ## Notes
 
 - OAuth buttons only appear when both the provider id and secret are set.
+- Signing in with an OAuth provider whose email matches an existing local account
+  links the two only after the local account's email is verified. If you see
+  `account_not_linked`, sign in with your password and complete verification
+  first; the login page now explains this instead of showing a raw error page.
 - `RESEND_API_KEY` is optional; without it, verification and reset links are
   logged to the server console.
 - Dark/light/system themes use `next-themes` with a `.dark` class on `<html>`.

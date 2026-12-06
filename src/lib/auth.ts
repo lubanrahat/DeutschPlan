@@ -14,6 +14,11 @@ const githubConfigured =
   Boolean(process.env.GITHUB_CLIENT_ID) &&
   Boolean(process.env.GITHUB_CLIENT_SECRET);
 
+const trustedSocialProviders = [
+  ...(googleConfigured ? ["google"] : []),
+  ...(githubConfigured ? ["github"] : []),
+];
+
 export const auth = betterAuth({
   appName: "DeutschPlan",
   baseURL:
@@ -32,6 +37,19 @@ export const auth = betterAuth({
     schema,
     usePlural: false,
   }),
+  account: {
+    accountLinking: {
+      enabled: true,
+      // Linking still requires the local account's email to be verified, so a
+      // pre-registered unverified account can't be taken over by an OAuth login.
+      trustedProviders: trustedSocialProviders,
+    },
+  },
+  onAPIError: {
+    // Send OAuth failures to our own sign-in page instead of Better Auth's
+    // default error screen, where we can explain what went wrong.
+    errorURL: "/login",
+  },
   user: {
     additionalFields: {
       level: {
@@ -85,6 +103,9 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendOnSignUp: true,
+    // Without this, an account that never clicked its signup link would have
+    // no way to get a fresh link after the first one expires.
+    sendOnSignIn: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       void sendEmail({
