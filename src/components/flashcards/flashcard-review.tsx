@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge, Button, Card, Progress } from "@/components/ui/primitives";
+import { articleColor } from "@/lib/constants";
 import { apiFetch, jsonBody } from "@/lib/fetcher";
 import { relativeDueLabel } from "@/lib/utils";
 
@@ -162,12 +163,7 @@ export function FlashcardReview({
     );
   }
 
-  const articleColor =
-    current.article === "der"
-      ? "#38bdf8"
-      : current.article === "die"
-        ? "#f472b6"
-        : "#34d399";
+  const currentArticleColor = articleColor(current.article);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -214,7 +210,7 @@ export function FlashcardReview({
                 {current.article ? (
                   <span
                     className="text-lg font-semibold"
-                    style={{ color: articleColor }}
+                    style={{ color: currentArticleColor }}
                   >
                     {current.article}
                   </span>
@@ -273,7 +269,7 @@ export function FlashcardReview({
               key={item.value}
               onClick={() => submitGrade(item.value)}
               disabled={grade.isPending}
-              className="group rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--card-border-strong)] disabled:opacity-50"
+              className="group rounded-xl border border-[var(--card-border)] bg-[var(--card-solid)] p-3 text-left transition-[border-color,box-shadow,transform] duration-200 ease-brand hover:-translate-y-0.5 hover:border-[var(--card-border-strong)] disabled:opacity-50"
             >
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold" style={{ color: item.tone }}>

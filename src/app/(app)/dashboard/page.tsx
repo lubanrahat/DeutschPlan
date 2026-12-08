@@ -349,7 +349,7 @@ export default async function DashboardPage() {
                 href="/grammar"
                 className="rounded-xl border border-[var(--card-border)] p-3 transition-colors hover:border-[var(--card-border-strong)]"
               >
-                <GraduationCap className="h-4 w-4 text-[#a78bfa]" />
+                <GraduationCap className="h-4 w-4 text-[var(--cat-grammar)]" />
                 <p className="mt-2 text-xs font-medium">Grammar</p>
                 <p className="text-[10px] text-muted">
                   {data.grammarStats.completed}/{data.grammarStats.total} topics

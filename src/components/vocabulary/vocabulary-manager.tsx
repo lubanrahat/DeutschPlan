@@ -35,7 +35,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { levelMeta } from "@/lib/constants";
+import { articleColor, levelMeta } from "@/lib/constants";
 import { apiFetch, jsonBody } from "@/lib/fetcher";
 import { cn, relativeDueLabel } from "@/lib/utils";
 
@@ -274,7 +274,7 @@ export function VocabularyManager({
               return (
                 <div
                   key={word.id}
-                  className="group relative flex flex-col rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_50%,transparent)] p-4 transition-all hover:border-[var(--card-border-strong)]"
+                  className="group relative flex flex-col rounded-2xl border border-[var(--card-border)] bg-[var(--card-solid)] p-4 transition-colors duration-200 ease-brand hover:border-[var(--card-border-strong)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -282,14 +282,7 @@ export function VocabularyManager({
                         {word.article ? (
                           <span
                             className="text-xs font-semibold"
-                            style={{
-                              color:
-                                word.article === "der"
-                                  ? "#38bdf8"
-                                  : word.article === "die"
-                                    ? "#f472b6"
-                                    : "#34d399",
-                            }}
+                            style={{ color: articleColor(word.article) }}
                           >
                             {word.article}
                           </span>
@@ -318,7 +311,7 @@ export function VocabularyManager({
                   ) : null}
 
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[10px] text-muted">
-                    <Badge tone="outline" className="!text-[9px]">
+                    <Badge tone="outline" className="!text-2xs">
                       {levelMeta[word.level]?.label ?? word.level}
                     </Badge>
                     <span>{word.topic}</span>

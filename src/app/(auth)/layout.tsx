@@ -57,7 +57,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <ThemeToggle />
         </div>
         <div className="flex flex-1 items-center justify-center px-5 pb-12 sm:px-8">
-          <div className="w-full max-w-[420px] anim-fade-up">{children}</div>
+          <div className="w-full max-w-[420px] animate-fade-up">{children}</div>
         </div>
       </main>
     </div>

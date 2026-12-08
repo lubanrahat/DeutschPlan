@@ -14,10 +14,11 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { useMotionPreference } from "@/components/motion-preference";
 import {
   Badge,
   Button,
@@ -291,6 +292,14 @@ function ProfileForm({
 function PreferencesForm({ settings }: { settings: Settings }) {
   const router = useRouter();
   const { setTheme } = useTheme();
+  const { setReduceMotion } = useMotionPreference();
+
+  // The database stays the source of truth; sync the client mirror whenever
+  // the settings page loads so the preference survives new devices.
+  useEffect(() => {
+    setReduceMotion(settings.reduceMotion);
+  }, [settings.reduceMotion, setReduceMotion]);
+
   const form = useForm({
     defaultValues: {
       theme: settings.theme as "light" | "dark" | "system",
@@ -312,6 +321,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
         ...jsonBody(value),
       });
       setTheme(value.theme);
+      setReduceMotion(value.reduceMotion);
       toast.success("Preferences saved");
       router.refresh();
     },

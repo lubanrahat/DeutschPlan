@@ -114,7 +114,7 @@ export function TodayTasks({
                 {!compact ? (
                   <Badge
                     tone="outline"
-                    className="ml-auto !px-1.5 !py-0.5 !text-[9px]"
+                    className="ml-auto !px-1.5 !py-0.5 !text-2xs"
                     style={{ color: priorityMeta[task.priority]?.color }}
                   >
                     {priorityMeta[task.priority]?.label ?? task.priority}

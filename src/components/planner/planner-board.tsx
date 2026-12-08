@@ -327,7 +327,7 @@ export function PlannerBoard({
                             {task.title}
                           </p>
                         </div>
-                        <div className="mt-1 flex items-center gap-1.5 pl-5 text-[9px] text-muted">
+                        <div className="mt-1 flex items-center gap-1.5 pl-5 text-2xs text-muted">
                           <span style={{ color: meta?.color }}>
                             {task.categoryLabel ?? meta?.label}
                           </span>

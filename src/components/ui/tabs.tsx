@@ -14,7 +14,7 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_45%,transparent)] p-1",
+        "inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] p-1",
         className,
       )}
       {...props}
@@ -29,7 +29,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-colors hover:text-foreground data-[state=active]:bg-[var(--card-solid)] data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+        "inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-foreground data-[state=active]:bg-[var(--card-solid)] data-[state=active]:text-foreground data-[state=active]:shadow-sm",
         className,
       )}
       {...props}

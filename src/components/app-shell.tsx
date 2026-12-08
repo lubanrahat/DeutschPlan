@@ -56,7 +56,14 @@ export function AppShell({
 
   return (
     <div className="relative flex min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col border-r border-[var(--card-border)] bg-[var(--sidebar)] px-4 pb-5 pt-6 backdrop-blur-2xl lg:flex">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-[var(--card-solid)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+      >
+        Skip to content
+      </a>
+
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col border-r border-[var(--card-border)] bg-[var(--sidebar)] px-4 pb-5 pt-6 lg:flex">
         <div className="px-2">
           <Brand />
         </div>
@@ -71,7 +78,7 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all",
+                  "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
                   active
                     ? "bg-[var(--primary-soft)] font-medium text-[var(--primary)]"
                     : "text-muted hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] hover:text-foreground",
@@ -91,14 +98,14 @@ export function AppShell({
           })}
         </nav>
         <div className="mt-4 rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--primary-soft)_55%,transparent)] p-4">
-          <p className="text-xs font-semibold text-foreground">A1 → B1 goal</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">
+          <p className="text-sm font-semibold text-foreground">A1 → B1 goal</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
             Small daily sessions beat weekend cramming. Your plan adapts to what
             you actually finish.
           </p>
           <Link
             href="/roadmap"
-            className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
             Open roadmap →
           </Link>
@@ -106,7 +113,7 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col lg:pl-[264px]">
-        <header className="sticky top-0 z-30 border-b border-[var(--card-border)] bg-[color-mix(in_srgb,var(--background)_72%,transparent)] backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-[var(--card-border)] bg-[color-mix(in_srgb,var(--background)_85%,transparent)] backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <Button
@@ -119,7 +126,7 @@ export function AppShell({
                 <Menu />
               </Button>
               <div className="hidden lg:block">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
+                <p className="text-2xs uppercase tracking-[0.18em] text-muted">
                   Workspace
                 </p>
                 <p className="text-sm font-medium">{activeItem.label}</p>
@@ -139,7 +146,11 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-6 focus:outline-none sm:px-6 lg:px-8 lg:pb-10 lg:pt-8"
+        >
           {children}
         </main>
       </div>
@@ -159,7 +170,7 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex min-w-14 flex-col items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-medium",
+                  "flex min-h-11 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors",
                   active ? "text-primary" : "text-muted",
                 )}
                 aria-current={active ? "page" : undefined}
@@ -191,6 +202,9 @@ export function AppShell({
               exit={{ x: -300 }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
               className="relative h-full w-[290px] overflow-y-auto border-r border-[var(--card-border)] bg-[var(--background-elevated)] p-5"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation"
             >
               <div className="flex items-center justify-between">
                 <Brand />
@@ -203,7 +217,7 @@ export function AppShell({
                   <X />
                 </Button>
               </div>
-              <nav className="mt-6 flex flex-col gap-1">
+              <nav className="mt-6 flex flex-col gap-1" aria-label="Primary">
                 {primaryNav.map((item) => {
                   const active =
                     pathname === item.href ||
@@ -216,11 +230,12 @@ export function AppShell({
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm",
+                        "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
                         active
                           ? "bg-[var(--primary-soft)] font-medium text-[var(--primary)]"
                           : "text-muted",
                       )}
+                      aria-current={active ? "page" : undefined}
                     >
                       <Icon className="h-[18px] w-[18px]" />
                       {item.label}
@@ -246,15 +261,20 @@ function UserMenu({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
       <button
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 rounded-xl border border-[var(--card-border)] bg-[var(--card)] py-1.5 pl-1.5 pr-2.5 text-sm transition-colors hover:border-[var(--card-border-strong)]"
+        className="flex items-center gap-2 rounded-xl border border-[var(--card-border)] bg-[var(--card-solid)] py-1.5 pl-1.5 pr-2.5 text-sm transition-colors hover:border-[var(--card-border-strong)]"
         aria-expanded={open}
         aria-haspopup="menu"
       >
         <Avatar user={user} />
-        <span className="hidden max-w-28 truncate text-[13px] font-medium sm:block">
+        <span className="hidden max-w-28 truncate text-sm font-medium sm:block">
           {user.name.split(" ")[0]}
         </span>
         <ChevronDown className="h-3.5 w-3.5 text-muted" />

@@ -47,13 +47,13 @@ const features = [
     icon: GraduationCap,
     title: "Grammar with context",
     body: "Clear German explanations, examples, common mistakes and practice for every topic.",
-    tone: "#a78bfa",
+    tone: "var(--cat-grammar)",
   },
   {
     icon: Timer,
     title: "Focus timer",
     body: "Start a session, pause when life happens, and let every finished minute count.",
-    tone: "#f472b6",
+    tone: "var(--cat-listening)",
   },
 ];
 
@@ -96,7 +96,7 @@ export default async function LandingPage() {
 
       <main>
         <section className="mx-auto grid w-full max-w-6xl gap-12 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pt-20">
-          <div className="anim-fade-up">
+          <div className="animate-fade-up">
             <Badge tone="primary" className="mb-5">
               <Sparkles className="h-3 w-3" />
               A calmer way to learn German
@@ -137,7 +137,7 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <div className="relative anim-fade-up [animation-delay:120ms]">
+          <div className="relative animate-fade-up [animation-delay:120ms]">
             <div className="absolute -left-10 top-10 h-40 w-40 rounded-full bg-[var(--primary)] opacity-20 blur-3xl" />
             <div className="absolute -right-4 bottom-2 h-44 w-44 rounded-full bg-[var(--accent)] opacity-20 blur-3xl" />
             <div className="glass-strong aurora-ring relative rounded-3xl p-4 sm:p-5">
@@ -239,7 +239,7 @@ export default async function LandingPage() {
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
-                <Card key={feature.title} className="anim-fade-up p-6">
+                <Card key={feature.title} className="animate-fade-up p-6">
                   <div
                     className="grid h-11 w-11 place-items-center rounded-xl"
                     style={{
@@ -285,11 +285,11 @@ export default async function LandingPage() {
               </div>
               <div className="space-y-3">
                 {[
-                  { code: "A1", name: "Beginner", progress: 62, color: "#34d399" },
-                  { code: "A2", name: "Elementary", progress: 18, color: "#38bdf8" },
-                  { code: "B1", name: "Intermediate", progress: 4, color: "#818cf8" },
-                  { code: "B2", name: "Upper intermediate", progress: 0, color: "#a78bfa" },
-                  { code: "C1", name: "Advanced", progress: 0, color: "#fbbf24" },
+                  { code: "A1", name: "Beginner", progress: 62, color: "var(--level-a1)" },
+                  { code: "A2", name: "Elementary", progress: 18, color: "var(--level-a2)" },
+                  { code: "B1", name: "Intermediate", progress: 4, color: "var(--level-b1)" },
+                  { code: "B2", name: "Upper intermediate", progress: 0, color: "var(--level-b2)" },
+                  { code: "C1", name: "Advanced", progress: 0, color: "var(--level-c1)" },
                 ].map((level) => (
                   <div
                     key={level.code}

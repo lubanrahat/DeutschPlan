@@ -20,6 +20,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { categoryMeta } from "@/lib/constants";
+
 const axisStyle = {
   fontSize: 11,
   fill: "var(--muted)",
@@ -57,7 +59,7 @@ export function WeeklyActivityChart({
         />
         <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--primary-soft)" }} />
         <Bar dataKey="minutes" name="Minutes" fill="var(--primary)" radius={[6, 6, 2, 2]} maxBarSize={26} />
-        <Bar dataKey="reviews" name="Reviews" fill="var(--accent)" radius={[6, 6, 2, 2]} maxBarSize={26} />
+        <Bar dataKey="reviews" name="Reviews" fill="var(--accent-ink)" radius={[6, 6, 2, 2]} maxBarSize={26} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -100,7 +102,7 @@ export function DailyMinutesChart({
           type="monotone"
           dataKey="reviews"
           name="Reviews"
-          stroke="var(--accent)"
+          stroke="var(--accent-ink)"
           strokeWidth={1.5}
           dot={false}
         />
@@ -110,15 +112,23 @@ export function DailyMinutesChart({
 }
 
 const categoryColors = [
-  "var(--primary)",
-  "var(--accent)",
-  "var(--info)",
-  "var(--success)",
-  "var(--danger)",
-  "#a78bfa",
-  "#f472b6",
-  "#fb923c",
+  "var(--cat-vocabulary)",
+  "var(--cat-grammar)",
+  "var(--cat-reading)",
+  "var(--cat-listening)",
+  "var(--cat-speaking)",
+  "var(--cat-writing)",
+  "var(--cat-revision)",
+  "var(--cat-assessment)",
 ];
+
+/** Keep the donut in step with the category dots used elsewhere. */
+function categoryColor(name: string, index: number) {
+  const match = Object.values(categoryMeta).find(
+    (meta) => meta.label.toLowerCase() === name.toLowerCase(),
+  );
+  return match?.color ?? categoryColors[index % categoryColors.length];
+}
 
 export function CategoryDonut({
   data,
@@ -146,10 +156,7 @@ export function CategoryDonut({
           stroke="transparent"
         >
           {filtered.map((entry, index) => (
-            <Cell
-              key={entry.name}
-              fill={categoryColors[index % categoryColors.length]}
-            />
+            <Cell key={entry.name} fill={categoryColor(entry.name, index)} />
           ))}
         </Pie>
         <Tooltip contentStyle={tooltipStyle} />
@@ -179,7 +186,7 @@ export function MonthlyComparisonChart({
         <YAxis tickLine={false} axisLine={false} tick={axisStyle} width={34} />
         <Tooltip contentStyle={tooltipStyle} />
         <Bar dataKey="minutes" name="Minutes" fill="var(--primary)" radius={[6, 6, 2, 2]} />
-        <Bar dataKey="reviews" name="Reviews" fill="var(--accent)" radius={[6, 6, 2, 2]} />
+        <Bar dataKey="reviews" name="Reviews" fill="var(--accent-ink)" radius={[6, 6, 2, 2]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -217,8 +224,8 @@ export function VocabularyGrowthChart({
       <AreaChart data={data}>
         <defs>
           <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.4} />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.02} />
+            <stop offset="0%" stopColor="var(--accent-ink)" stopOpacity={0.4} />
+            <stop offset="100%" stopColor="var(--accent-ink)" stopOpacity={0.02} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 6" vertical={false} stroke="var(--card-border)" />
@@ -236,7 +243,7 @@ export function VocabularyGrowthChart({
           type="monotone"
           dataKey="total"
           name="Words"
-          stroke="var(--accent)"
+          stroke="var(--accent-ink)"
           strokeWidth={2}
           fill="url(#growthFill)"
         />

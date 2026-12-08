@@ -8,30 +8,30 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.985]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-brand disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.985]",
   {
     variants: {
       variant: {
         primary:
-          "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[0_10px_28px_-14px_var(--primary)] hover:brightness-110",
+          "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[0_10px_28px_-16px_var(--primary)] hover:brightness-110",
         secondary:
-          "glass text-foreground hover:border-[var(--card-border-strong)] hover:bg-[color-mix(in_srgb,var(--card-solid)_88%,transparent)]",
+          "border border-[var(--card-border)] bg-[var(--card-solid)] text-foreground hover:border-[var(--card-border-strong)] hover:bg-[var(--background-elevated)]",
         outline:
           "border border-[var(--card-border-strong)] bg-transparent text-foreground hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
         ghost:
           "text-muted hover:bg-[var(--primary-soft)] hover:text-foreground",
         accent:
-          "bg-[var(--accent)] text-[#231a04] shadow-[0_10px_28px_-14px_var(--accent)] hover:brightness-105",
+          "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_10px_28px_-16px_var(--accent)] hover:brightness-105",
         danger:
           "bg-[var(--danger-soft)] text-[var(--danger)] hover:bg-[var(--danger)] hover:text-white",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-8 px-3 text-xs",
+        sm: "h-9 px-3 text-xs",
         md: "h-10 px-4",
         lg: "h-12 px-6 text-[15px]",
         icon: "h-10 w-10",
-        iconSm: "h-8 w-8",
+        iconSm: "h-9 w-9",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },
@@ -89,7 +89,7 @@ const cardVariants = cva("rounded-2xl", {
       lg: "p-6 sm:p-8",
     },
   },
-  defaultVariants: { variant: "glass", padding: "md" },
+  defaultVariants: { variant: "solid", padding: "md" },
 });
 
 export function Card({
@@ -154,7 +154,7 @@ export function Label({
   return (
     <label
       className={cn(
-        "mb-1.5 block text-[13px] font-medium text-foreground/85",
+        "mb-1.5 block text-sm font-medium text-foreground/85",
         className,
       )}
       {...props}
@@ -163,7 +163,7 @@ export function Label({
 }
 
 const fieldStyles =
-  "w-full rounded-xl border border-[var(--card-border-strong)] bg-[color-mix(in_srgb,var(--card-solid)_62%,transparent)] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-soft transition-colors focus:border-[var(--primary)] focus:bg-[var(--card-solid)] focus:outline-none focus:ring-4 focus:ring-[var(--primary-soft)] disabled:opacity-60";
+  "w-full rounded-xl border border-[var(--card-border-strong)] bg-[var(--card-solid)] px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-soft transition-colors focus:border-[var(--primary)] focus:outline-none focus:ring-4 focus:ring-[var(--primary-soft)] disabled:opacity-60 sm:text-sm";
 
 export const Input = React.forwardRef<
   HTMLInputElement,
@@ -206,7 +206,7 @@ export const Select = React.forwardRef<
 Select.displayName = "Select";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium tracking-wide",
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium tracking-wide",
   {
     variants: {
       tone: {
@@ -214,7 +214,8 @@ const badgeVariants = cva(
           "border-[var(--card-border)] bg-[color-mix(in_srgb,var(--muted)_8%,transparent)] text-muted",
         primary:
           "border-transparent bg-[var(--primary-soft)] text-[var(--primary)]",
-        accent: "border-transparent bg-[var(--accent-soft)] text-[var(--accent)]",
+        accent:
+          "border-transparent bg-[var(--accent-soft)] text-[var(--accent-ink)]",
         success:
           "border-transparent bg-[var(--success-soft)] text-[var(--success)]",
         danger: "border-transparent bg-[var(--danger-soft)] text-[var(--danger)]",
@@ -259,10 +260,10 @@ export function Progress({
     >
       <div
         className={cn(
-          "h-full rounded-full bg-[linear-gradient(90deg,var(--primary),color-mix(in_srgb,var(--primary)_60%,var(--accent)))] transition-[width] duration-500",
+          "h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,var(--primary),color-mix(in_srgb,var(--primary)_60%,var(--accent)))] transition-transform duration-500 ease-brand",
           indicatorClassName,
         )}
-        style={{ width: `${clamped}%` }}
+        style={{ transform: `scaleX(${clamped / 100})` }}
       />
     </div>
   );
@@ -337,10 +338,10 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="anim-fade-up flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+    <header className="animate-fade-up flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
             {eyebrow}
           </p>
         ) : null}
@@ -385,13 +386,12 @@ export function StatCard({
   } as const;
   return (
     <Card
-      variant="glass"
       padding="sm"
-      className={cn("anim-fade-up relative overflow-hidden", className)}
+      className={cn("relative overflow-hidden", className)}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+          <p className="text-2xs font-medium uppercase tracking-[0.14em] text-muted">
             {label}
           </p>
           <p className="mt-2 truncate text-2xl font-semibold tracking-tight">

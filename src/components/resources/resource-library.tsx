@@ -68,13 +68,13 @@ export const resourceTypeMeta: Record<
   string,
   { label: string; color: string; icon: typeof BookOpen }
 > = {
-  book: { label: "Book", color: "#38bdf8", icon: BookOpen },
-  course: { label: "Course", color: "#a78bfa", icon: GraduationCap },
-  video: { label: "Video", color: "#f472b6", icon: Film },
-  podcast: { label: "Podcast", color: "#fb923c", icon: Headphones },
-  website: { label: "Website", color: "#34d399", icon: Globe },
-  pdf: { label: "PDF", color: "#fbbf24", icon: FileText },
-  note: { label: "Note", color: "#818cf8", icon: NotebookPen },
+  book: { label: "Book", color: "var(--cat-vocabulary)", icon: BookOpen },
+  course: { label: "Course", color: "var(--cat-grammar)", icon: GraduationCap },
+  video: { label: "Video", color: "var(--cat-listening)", icon: Film },
+  podcast: { label: "Podcast", color: "var(--cat-writing)", icon: Headphones },
+  website: { label: "Website", color: "var(--cat-speaking)", icon: Globe },
+  pdf: { label: "PDF", color: "var(--cat-reading)", icon: FileText },
+  note: { label: "Note", color: "var(--cat-revision)", icon: NotebookPen },
 };
 
 export function ResourceLibrary({
@@ -243,7 +243,7 @@ export function ResourceLibrary({
                 <div
                   key={resource.id}
                   className={cn(
-                    "group flex flex-col rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_50%,transparent)] p-4 transition-all hover:border-[var(--card-border-strong)]",
+                    "group flex flex-col rounded-2xl border border-[var(--card-border)] bg-[var(--card-solid)] p-4 transition-colors duration-200 ease-brand hover:border-[var(--card-border-strong)]",
                     resource.completed && "opacity-70",
                   )}
                 >
@@ -295,12 +295,12 @@ export function ResourceLibrary({
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <Badge tone="outline" className="!text-[9px]">
+                    <Badge tone="outline" className="!text-2xs">
                       {meta.label}
                     </Badge>
                     <Badge
                       tone="outline"
-                      className="!text-[9px]"
+                      className="!text-2xs"
                       style={{
                         color: levelMeta[resource.level]?.color,
                         borderColor: levelMeta[resource.level]?.color,

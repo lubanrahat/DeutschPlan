@@ -127,7 +127,7 @@ export default async function GrammarPage() {
                   const status = topic.status ?? "not_started";
                   return (
                     <Link key={topic.id} href={`/grammar/${topic.slug}`} className="group">
-                      <Card className="h-full transition-all group-hover:-translate-y-0.5 group-hover:border-[var(--card-border-strong)]">
+                      <Card className="h-full transition-[border-color,box-shadow,transform] duration-200 ease-brand group-hover:-translate-y-0.5 group-hover:border-[var(--card-border-strong)]">
                         <CardHeader>
                           <div>
                             <div className="mb-2 flex items-center gap-2">

@@ -106,54 +106,46 @@ export const mobileNav: NavItem[] = primaryNav.filter((item) =>
 
 export const categoryMeta: Record<
   string,
-  { label: string; color: string; icon: LucideIcon; tint: string }
+  { label: string; color: string; icon: LucideIcon }
 > = {
   vocabulary: {
     label: "Vocabulary",
-    color: "#38bdf8",
-    tint: "rgba(56,189,248,0.14)",
+    color: "var(--cat-vocabulary)",
     icon: BookOpen,
   },
   grammar: {
     label: "Grammar",
-    color: "#a78bfa",
-    tint: "rgba(167,139,250,0.14)",
+    color: "var(--cat-grammar)",
     icon: GraduationCap,
   },
   listening: {
     label: "Listening",
-    color: "#f472b6",
-    tint: "rgba(244,114,182,0.14)",
+    color: "var(--cat-listening)",
     icon: Sparkles,
   },
   reading: {
     label: "Reading",
-    color: "#fbbf24",
-    tint: "rgba(251,191,36,0.14)",
+    color: "var(--cat-reading)",
     icon: BookOpen,
   },
   speaking: {
     label: "Speaking",
-    color: "#34d399",
-    tint: "rgba(52,211,153,0.14)",
+    color: "var(--cat-speaking)",
     icon: Mic,
   },
   writing: {
     label: "Writing",
-    color: "#fb923c",
-    tint: "rgba(251,146,60,0.14)",
+    color: "var(--cat-writing)",
     icon: ClipboardList,
   },
   revision: {
     label: "Revision",
-    color: "#818cf8",
-    tint: "rgba(129,140,248,0.14)",
+    color: "var(--cat-revision)",
     icon: Timer,
   },
   assessment: {
     label: "Assessment",
-    color: "#e879f9",
-    tint: "rgba(232,121,249,0.14)",
+    color: "var(--cat-assessment)",
     icon: BarChart3,
   },
 };
@@ -162,23 +154,34 @@ export const levelMeta: Record<
   string,
   { label: string; name: string; color: string }
 > = {
-  A1: { label: "A1", name: "Beginner", color: "#34d399" },
-  A2: { label: "A2", name: "Elementary", color: "#38bdf8" },
-  B1: { label: "B1", name: "Intermediate", color: "#818cf8" },
-  B2: { label: "B2", name: "Upper intermediate", color: "#a78bfa" },
-  C1: { label: "C1", name: "Advanced", color: "#fbbf24" },
+  A1: { label: "A1", name: "Beginner", color: "var(--level-a1)" },
+  A2: { label: "A2", name: "Elementary", color: "var(--level-a2)" },
+  B1: { label: "B1", name: "Intermediate", color: "var(--level-b1)" },
+  B2: { label: "B2", name: "Upper intermediate", color: "var(--level-b2)" },
+  C1: { label: "C1", name: "Advanced", color: "var(--level-c1)" },
 };
 
 export const priorityMeta: Record<string, { label: string; color: string }> = {
-  low: { label: "Low", color: "#94a3b8" },
-  medium: { label: "Medium", color: "#38bdf8" },
-  high: { label: "High", color: "#fb923c" },
-  urgent: { label: "Urgent", color: "#f43f5e" },
+  low: { label: "Low", color: "var(--priority-low)" },
+  medium: { label: "Medium", color: "var(--priority-medium)" },
+  high: { label: "High", color: "var(--priority-high)" },
+  urgent: { label: "Urgent", color: "var(--priority-urgent)" },
 };
 
 export const statusMeta: Record<string, { label: string; color: string }> = {
-  not_started: { label: "Not started", color: "#94a3b8" },
-  in_progress: { label: "In progress", color: "#38bdf8" },
-  completed: { label: "Completed", color: "#34d399" },
-  skipped: { label: "Skipped", color: "#64748b" },
+  not_started: { label: "Not started", color: "var(--status-not-started)" },
+  in_progress: { label: "In progress", color: "var(--status-in-progress)" },
+  completed: { label: "Completed", color: "var(--status-completed)" },
+  skipped: { label: "Skipped", color: "var(--status-skipped)" },
 };
+
+/** German articles keep their mnemonic colour, tuned for both themes. */
+export const articleMeta: Record<string, { label: string; color: string }> = {
+  der: { label: "der", color: "var(--cat-revision)" },
+  die: { label: "die", color: "var(--cat-listening)" },
+  das: { label: "das", color: "var(--cat-speaking)" },
+};
+
+export function articleColor(article?: string | null) {
+  return articleMeta[article ?? ""]?.color ?? "var(--cat-speaking)";
+}

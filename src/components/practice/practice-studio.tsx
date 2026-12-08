@@ -23,28 +23,28 @@ const tracks = [
     id: "listening",
     label: "Listening",
     icon: Headphones,
-    color: "#f472b6",
+    color: "var(--cat-listening)",
     description: "Train your ear with short, level-appropriate audio.",
   },
   {
     id: "speaking",
     label: "Speaking",
     icon: Mic,
-    color: "#34d399",
+    color: "var(--cat-speaking)",
     description: "Say it out loud before you feel ready.",
   },
   {
     id: "reading",
     label: "Reading",
     icon: Volume2,
-    color: "#fbbf24",
+    color: "var(--cat-reading)",
     description: "Build stamina with texts just above your level.",
   },
   {
     id: "writing",
     label: "Writing",
     icon: PenLine,
-    color: "#fb923c",
+    color: "var(--cat-writing)",
     description: "Turn passive knowledge into sentences you own.",
   },
 ] as const;
@@ -214,10 +214,10 @@ export function PracticeStudio({
                 setPromptIndex(0);
               }}
               className={cn(
-                "rounded-2xl border p-4 text-left transition-all",
+                "rounded-2xl border p-4 text-left transition-[border-color,background-color] duration-200 ease-brand",
                 active
                   ? "border-[var(--primary)] bg-[var(--primary-soft)]"
-                  : "border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_45%,transparent)] hover:border-[var(--card-border-strong)]",
+                  : "border-[var(--card-border)] bg-[var(--card-solid)] hover:border-[var(--card-border-strong)]",
               )}
             >
               <span

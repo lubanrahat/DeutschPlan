@@ -220,7 +220,7 @@ export function CalendarView({
                       <p
                         key={task.id}
                         className={cn(
-                          "truncate text-[9px] leading-tight",
+                          "truncate text-2xs leading-tight",
                           task.status === "completed"
                             ? "text-muted line-through"
                             : "text-foreground/75",
@@ -230,7 +230,7 @@ export function CalendarView({
                       </p>
                     ))}
                     {tasks.length > 2 ? (
-                      <p className="text-[9px] text-muted">+{tasks.length - 2} more</p>
+                      <p className="text-2xs text-muted">+{tasks.length - 2} more</p>
                     ) : null}
                   </div>
                 ) : null}

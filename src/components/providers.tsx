@@ -5,6 +5,8 @@ import { ThemeProvider } from "next-themes";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
+import { MotionPreferenceProvider } from "@/components/motion-preference";
+
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
@@ -27,17 +29,19 @@ export function Providers({ children }: { children: ReactNode }) {
       disableTransitionOnChange
     >
       <QueryClientProvider client={queryClient}>
-        {children}
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            style: {
-              background: "var(--card-solid)",
-              color: "var(--foreground)",
-              border: "1px solid var(--card-border-strong)",
-            },
-          }}
-        />
+        <MotionPreferenceProvider>
+          {children}
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              style: {
+                background: "var(--card-solid)",
+                color: "var(--foreground)",
+                border: "1px solid var(--card-border-strong)",
+              },
+            }}
+          />
+        </MotionPreferenceProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

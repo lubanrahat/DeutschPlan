@@ -22,7 +22,18 @@ export async function apiFetch<T>(
     throw new Error(message);
   }
 
-  return (payload?.data ?? payload) as T;
+  // Unwrap the `{ data, error, meta }` envelope, but keep a `data: null`
+  // response as null — `??` would otherwise fall back to the envelope itself
+  // and callers would treat "no active session" as a truthy object.
+  if (
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    "data" in payload
+  ) {
+    return payload.data as T;
+  }
+  return payload as T;
 }
 
 export function jsonBody(value: unknown): RequestInit {

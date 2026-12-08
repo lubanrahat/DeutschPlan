@@ -201,10 +201,10 @@ export function RoadmapView({
                 setOpenModules([first?.id ?? level.modules[0]?.id ?? ""]);
               }}
               className={cn(
-                "rounded-2xl border p-4 text-left transition-all",
+                "rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow] duration-200 ease-brand",
                 active
                   ? "border-[var(--primary)] bg-[var(--primary-soft)] shadow-[0_18px_40px_-30px_var(--primary)]"
-                  : "border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_45%,transparent)] hover:border-[var(--card-border-strong)]",
+                  : "border-[var(--card-border)] bg-[var(--card-solid)] hover:border-[var(--card-border-strong)]",
               )}
             >
               <div className="flex items-center justify-between">
