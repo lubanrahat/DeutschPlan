@@ -154,7 +154,7 @@ export function StudyTimer({ compact = false }: { compact?: boolean }) {
     <div className="rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_52%,transparent)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+          <p className="text-2xs font-semibold uppercase tracking-[0.18em] text-muted">
             Focus timer
           </p>
           <p className="mt-1 font-mono text-3xl font-semibold tabular-nums tracking-tight">
@@ -180,7 +180,7 @@ export function StudyTimer({ compact = false }: { compact?: boolean }) {
               <Select
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                className="w-36"
+                className="w-36 shrink-0"
                 aria-label="Study category"
               >
                 {categories.map((value) => (

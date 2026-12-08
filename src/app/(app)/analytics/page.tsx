@@ -11,6 +11,7 @@ import {
   Target,
   TrendingUp,
 } from "lucide-react";
+import Link from "next/link";
 
 import {
   CategoryDonut,
@@ -19,13 +20,16 @@ import {
   MonthlyComparisonChart,
   VocabularyGrowthChart,
 } from "@/components/charts";
+import { ConsistencyHeatmap } from "@/components/consistency-heatmap";
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  EmptyState,
   PageHeader,
   Progress,
   StatCard,
@@ -37,13 +41,32 @@ import { getAnalyticsData } from "@/server/services/analytics";
 
 export const metadata: Metadata = { title: "Analytics" };
 
+const RANGE_DAYS = 30;
+
 export default async function AnalyticsPage() {
   const session = await requireSession();
-  const data = await getAnalyticsData(session.user.id, 30);
+  const data = await getAnalyticsData(session.user.id, RANGE_DAYS);
+
   if (!data) {
     return (
-      <div className="text-sm text-muted">
-        Analytics become available after your first session.
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Fortschritt"
+          title="Analytics"
+          description="Every number here is computed from your own study sessions, tasks and reviews."
+        />
+        <Card>
+          <EmptyState
+            icon={<BarChart3 className="h-5 w-5" />}
+            title="No analytics yet"
+            description="Finish a focus session or complete a grammar topic and this page fills in from your own data."
+            action={
+              <Button asChild>
+                <Link href="/practice">Start practising</Link>
+              </Button>
+            }
+          />
+        </Card>
       </div>
     );
   }
@@ -52,7 +75,11 @@ export default async function AnalyticsPage() {
     name: name.charAt(0).toUpperCase() + name.slice(1),
     value: value.minutes,
   }));
-  const activeToday = data.daily[data.daily.length - 1];
+
+  const monthMinutes = data.months.reduce(
+    (sum, month) => sum + month.minutes,
+    0,
+  );
 
   return (
     <div className="space-y-6">
@@ -62,7 +89,7 @@ export default async function AnalyticsPage() {
         description="Everything on this page is computed from your study sessions, completed tasks, vocabulary reviews and grammar progress. No static demo numbers."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           label="Study time"
           value={formatMinutes(data.totals.studyMinutes)}
@@ -93,7 +120,7 @@ export default async function AnalyticsPage() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
           {
             label: "Tasks completed",
@@ -118,7 +145,7 @@ export default async function AnalyticsPage() {
           },
           {
             label: "Active days",
-            value: `${data.activeDays}/${30}`,
+            value: `${data.activeDays}/${RANGE_DAYS}`,
             hint: `${data.consistency}% consistency`,
             icon: <Target />,
             tone: "info" as const,
@@ -141,7 +168,7 @@ export default async function AnalyticsPage() {
             <div>
               <CardTitle>Daily rhythm</CardTitle>
               <CardDescription>
-                Minutes studied and cards reviewed over the last 30 days.
+                Minutes studied and cards reviewed over the last {RANGE_DAYS} days.
               </CardDescription>
             </div>
             <Badge tone="primary">
@@ -168,32 +195,43 @@ export default async function AnalyticsPage() {
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_1fr_0.8fr]">
-        <Card>
+      <div className="grid gap-5 xl:grid-cols-[1fr_1fr_0.9fr]">
+        <Card className="flex flex-col">
           <CardHeader>
             <div>
               <CardTitle>Six-month trend</CardTitle>
               <CardDescription>Minutes and reviews by month.</CardDescription>
             </div>
           </CardHeader>
-          <CardContent>
-            <MonthlyComparisonChart data={data.months} />
+          <CardContent className="flex flex-1 flex-col">
+            <div className="min-h-[200px] flex-1">
+              <MonthlyComparisonChart data={data.months} height="100%" />
+            </div>
+            <p className="mt-4 border-t border-[var(--card-border)] pt-3 text-2xs text-muted">
+              {formatMinutes(monthMinutes)} across {data.months.length} months
+            </p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader>
             <div>
               <CardTitle>Vocabulary growth</CardTitle>
               <CardDescription>Total words in your collection.</CardDescription>
             </div>
           </CardHeader>
-          <CardContent>
-            <VocabularyGrowthChart data={data.vocabularyGrowth} />
+          <CardContent className="flex flex-1 flex-col">
+            <div className="min-h-[200px] flex-1">
+              <VocabularyGrowthChart data={data.vocabularyGrowth} height="100%" />
+            </div>
+            <p className="mt-4 border-t border-[var(--card-border)] pt-3 text-2xs text-muted">
+              {data.totals.vocabulary} words ·{" "}
+              {data.totals.vocabularyMastered} mastered
+            </p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader>
             <div>
               <CardTitle>Mastery estimate</CardTitle>
@@ -202,24 +240,20 @@ export default async function AnalyticsPage() {
               </CardDescription>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-1 flex-col">
             <MasteryRadial value={data.totals.estimatedMastery} />
-            <div className="mt-2 space-y-2">
+            <div className="mt-3 space-y-2">
               {data.perLevel.map((level) => (
                 <div key={level.code}>
-                  <div className="mb-1 flex items-center justify-between text-[10px]">
+                  <div className="mb-1 flex items-center justify-between text-2xs">
                     <span className="font-medium">
                       {level.code} · {level.name}
                     </span>
-                    <span className="text-muted">
+                    <span className="tabular-nums text-muted">
                       {level.completed}/{level.total}
                     </span>
                   </div>
-                  <Progress
-                    value={level.progress}
-                    className="h-1"
-                    indicatorClassName="bg-[linear-gradient(90deg,var(--primary),var(--accent))]"
-                  />
+                  <Progress value={level.progress} className="h-1" />
                 </div>
               ))}
             </div>
@@ -240,49 +274,13 @@ export default async function AnalyticsPage() {
           </Badge>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-1 overflow-x-auto pb-2">
-            {Array.from({ length: 13 }, (_, weekIndex) => (
-              <div key={weekIndex} className="flex flex-col gap-1">
-                {data.heatmap
-                  .slice(weekIndex * 7, weekIndex * 7 + 7)
-                  .map((day) => {
-                    const intensity = Math.min(1, day.minutes / 60);
-                    return (
-                      <div
-                        key={day.date}
-                        title={`${day.date}: ${day.minutes} min, ${day.tasks} tasks, ${day.reviews} reviews`}
-                        className="h-3.5 w-3.5 rounded-[3px] border border-[var(--card-border)]"
-                        style={{
-                          background:
-                            day.minutes === 0
-                              ? "color-mix(in srgb, var(--muted) 8%, transparent)"
-                              : `color-mix(in srgb, var(--primary) ${25 + intensity * 70}%, transparent)`,
-                        }}
-                      />
-                    );
-                  })}
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
-            <span>Today: {activeToday?.minutes ?? 0} min</span>
-            <span className="flex items-center gap-1">
-              Less
-              {[0, 0.25, 0.5, 0.75, 1].map((value) => (
-                <span
-                  key={value}
-                  className="h-2.5 w-2.5 rounded-[2px]"
-                  style={{
-                    background:
-                      value === 0
-                        ? "color-mix(in srgb, var(--muted) 8%, transparent)"
-                        : `color-mix(in srgb, var(--primary) ${25 + value * 70}%, transparent)`,
-                  }}
-                />
-              ))}
-              More
-            </span>
-          </div>
+          <ConsistencyHeatmap
+            days={data.heatmap}
+            activeDays={data.activeDays}
+            consistency={data.consistency}
+            currentStreak={data.streak.currentStreak}
+            longestStreak={data.streak.longestStreak}
+          />
         </CardContent>
       </Card>
 
@@ -304,12 +302,14 @@ export default async function AnalyticsPage() {
                   </span>
                   <div>
                     <p className="text-xs font-semibold">{level.name}</p>
-                    <p className="text-[10px] text-muted">
+                    <p className="text-2xs text-muted">
                       {level.completed}/{level.total} lessons
                     </p>
                   </div>
                 </div>
-                <span className="text-sm font-semibold">{level.progress}%</span>
+                <span className="text-sm font-semibold tabular-nums">
+                  {level.progress}%
+                </span>
               </div>
               <Progress value={level.progress} className="mt-3 h-1.5" />
             </Card>
@@ -317,7 +317,7 @@ export default async function AnalyticsPage() {
         })}
       </div>
 
-      <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted">
+      <p className="flex items-center justify-center gap-1.5 text-center text-2xs text-muted">
         <BarChart3 className="h-3 w-3" />
         Recomputed on every visit from PostgreSQL — no cached demo values.
       </p>

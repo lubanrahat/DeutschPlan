@@ -93,13 +93,13 @@ export function TodayTasks({
             <div className="min-w-0 flex-1">
               <p
                 className={cn(
-                  "truncate text-[13px] font-medium",
+                  "truncate text-sm font-medium",
                   completed && "line-through text-muted",
                 )}
               >
                 {task.title}
               </p>
-              <div className="mt-0.5 flex items-center gap-2 text-[10px] text-muted">
+              <div className="mt-1 flex items-center gap-2 text-2xs text-muted">
                 <span
                   className="inline-flex items-center gap-1"
                   style={{ color: meta?.color }}
@@ -124,7 +124,7 @@ export function TodayTasks({
             </div>
             <Link
               href="/tasks"
-              className="shrink-0 rounded-lg p-1.5 text-muted opacity-0 transition-opacity hover:bg-[var(--primary-soft)] hover:text-primary group-hover:opacity-100"
+              className="shrink-0 rounded-lg p-1.5 text-muted transition-colors hover:bg-[var(--primary-soft)] hover:text-primary"
               aria-label="Open tasks"
             >
               <ArrowUpRight className="h-3.5 w-3.5" />

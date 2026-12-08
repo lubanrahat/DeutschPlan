@@ -7,7 +7,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Line,
   Pie,
   PieChart,
@@ -38,11 +37,13 @@ const tooltipStyle = {
 
 export function WeeklyActivityChart({
   data,
+  height = 240,
 }: {
   data: { label: string; minutes: number; tasks: number; reviews: number }[];
+  height?: number | `${number}%`;
 }) {
   return (
-    <ResponsiveContainer width="100%" height={240}>
+    <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} barGap={4}>
         <CartesianGrid
           strokeDasharray="3 6"
@@ -67,11 +68,13 @@ export function WeeklyActivityChart({
 
 export function DailyMinutesChart({
   data,
+  height = 280,
 }: {
   data: { date: string; minutes: number; tasks: number; reviews: number }[];
+  height?: number | `${number}%`;
 }) {
   return (
-    <ResponsiveContainer width="100%" height={280}>
+    <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data}>
         <defs>
           <linearGradient id="minutesFill" x1="0" y1="0" x2="0" y2="1">
@@ -143,43 +146,71 @@ export function CategoryDonut({
       </div>
     );
   }
+  const total = filtered.reduce((sum, item) => sum + item.value, 0);
+
   return (
-    <ResponsiveContainer width="100%" height={220}>
-      <PieChart>
-        <Pie
-          data={filtered}
-          dataKey="value"
-          nameKey="name"
-          innerRadius={58}
-          outerRadius={86}
-          paddingAngle={3}
-          stroke="transparent"
-        >
-          {filtered.map((entry, index) => (
-            <Cell key={entry.name} fill={categoryColor(entry.name, index)} />
-          ))}
-        </Pie>
-        <Tooltip contentStyle={tooltipStyle} />
-        <Legend
-          verticalAlign="bottom"
-          iconType="circle"
-          iconSize={8}
-          formatter={(value) => (
-            <span style={{ color: "var(--muted)", fontSize: 11 }}>{value}</span>
-          )}
-        />
-      </PieChart>
-    </ResponsiveContainer>
+    <div className="flex flex-col">
+      <div className="relative h-[190px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={filtered}
+              dataKey="value"
+              nameKey="name"
+              innerRadius={58}
+              outerRadius={88}
+              paddingAngle={3}
+              stroke="transparent"
+            >
+              {filtered.map((entry, index) => (
+                <Cell key={entry.name} fill={categoryColor(entry.name, index)} />
+              ))}
+            </Pie>
+            <Tooltip contentStyle={tooltipStyle} />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <div className="text-center">
+            <p className="text-xl font-semibold tabular-nums tracking-tight">
+              {total}
+            </p>
+            <p className="text-2xs uppercase tracking-[0.14em] text-muted">
+              minutes
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
+        {filtered.map((entry, index) => (
+          <li
+            key={entry.name}
+            className="flex items-center gap-2 text-xs text-muted"
+          >
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ background: categoryColor(entry.name, index) }}
+            />
+            <span className="truncate">{entry.name}</span>
+            <span className="ml-auto shrink-0 tabular-nums text-foreground">
+              {entry.value}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 export function MonthlyComparisonChart({
   data,
+  height = 260,
 }: {
   data: { label: string; minutes: number; tasks: number; reviews: number }[];
+  height?: number | `${number}%`;
 }) {
   return (
-    <ResponsiveContainer width="100%" height={260}>
+    <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data}>
         <CartesianGrid strokeDasharray="3 6" vertical={false} stroke="var(--card-border)" />
         <XAxis dataKey="label" tickLine={false} axisLine={false} tick={axisStyle} />
@@ -192,35 +223,55 @@ export function MonthlyComparisonChart({
   );
 }
 
-export function MasteryRadial({ value }: { value: number }) {
+export function MasteryRadial({
+  value,
+  height = 170,
+}: {
+  value: number;
+  height?: number | string;
+}) {
   return (
-    <ResponsiveContainer width="100%" height={180}>
-      <RadialBarChart
-        data={[{ name: "Mastery", value }]}
-        innerRadius="72%"
-        outerRadius="100%"
-        startAngle={90}
-        endAngle={-270}
-      >
-        <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-        <RadialBar
-          dataKey="value"
-          cornerRadius={12}
-          fill="var(--primary)"
-          background={{ fill: "var(--primary-soft)" }}
-        />
-      </RadialBarChart>
-    </ResponsiveContainer>
+    <div className="relative" style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <RadialBarChart
+          data={[{ name: "Mastery", value }]}
+          innerRadius="72%"
+          outerRadius="100%"
+          startAngle={90}
+          endAngle={-270}
+        >
+          <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+          <RadialBar
+            dataKey="value"
+            cornerRadius={12}
+            fill="var(--primary)"
+            background={{ fill: "var(--primary-soft)" }}
+          />
+        </RadialBarChart>
+      </ResponsiveContainer>
+      <div className="pointer-events-none absolute inset-0 grid place-items-center">
+        <div className="text-center">
+          <p className="text-2xl font-semibold tabular-nums tracking-tight">
+            {value}%
+          </p>
+          <p className="text-2xs uppercase tracking-[0.14em] text-muted">
+            mastery
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export function VocabularyGrowthChart({
   data,
+  height = 220,
 }: {
   data: { date: string; total: number }[];
+  height?: number | `${number}%`;
 }) {
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data}>
         <defs>
           <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">

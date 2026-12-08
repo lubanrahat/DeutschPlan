@@ -206,7 +206,7 @@ export const Select = React.forwardRef<
 Select.displayName = "Select";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium tracking-wide",
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium tracking-wide",
   {
     variants: {
       tone: {
@@ -398,7 +398,7 @@ export function StatCard({
             {value}
           </p>
           {hint ? (
-            <p className="mt-1 truncate text-xs text-muted">{hint}</p>
+            <p className="mt-1 line-clamp-2 text-xs leading-snug text-muted">{hint}</p>
           ) : null}
         </div>
         {icon ? (

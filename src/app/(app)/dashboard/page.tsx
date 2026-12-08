@@ -15,6 +15,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CategoryDonut, WeeklyActivityChart } from "@/components/charts";
+import { ConsistencyHeatmap } from "@/components/consistency-heatmap";
 import { TodayTasks } from "@/components/dashboard/today-tasks";
 import { StudyTimer } from "@/components/study-timer";
 import {
@@ -31,7 +32,7 @@ import {
 } from "@/components/ui/primitives";
 import { requireSession } from "@/lib/auth-server";
 import { levelMeta } from "@/lib/constants";
-import { formatMinutes } from "@/lib/utils";
+import { cn, formatMinutes } from "@/lib/utils";
 import { getDashboardData } from "@/server/services/analytics";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -56,6 +57,10 @@ export default async function DashboardPage() {
     ),
   );
   const level = levelMeta[data.roadmap.currentLevel] ?? levelMeta.A1;
+  const currentLevel =
+    data.roadmap.levels.find(
+      (item) => item.code === data.roadmap.currentLevel,
+    ) ?? data.roadmap.levels[0];
   const categoryData = Object.entries(data.categoryMinutes).map(
     ([name, value]) => ({
       name: name.charAt(0).toUpperCase() + name.slice(1),
@@ -63,10 +68,14 @@ export default async function DashboardPage() {
     }),
   );
 
-  const heatmapWeeks: (typeof data.heatmap)[] = [];
-  for (let i = 0; i < data.heatmap.length; i += 7) {
-    heatmapWeeks.push(data.heatmap.slice(i, i + 7));
-  }
+  const completedToday = data.todayTasks.filter(
+    (task) => task.status === "completed",
+  ).length;
+  const plannedMinutes = data.todayTasks.reduce(
+    (sum, task) => sum + (task.estimatedMinutes ?? 0),
+    0,
+  );
+  const activeDays = data.heatmap.filter((day) => day.minutes > 0).length;
 
   return (
     <div className="space-y-6">
@@ -87,14 +96,17 @@ export default async function DashboardPage() {
             </Button>
             <Button asChild>
               <Link href="/flashcards">
-                Review {data.vocabStats.due} cards <ArrowRight />
+                {data.vocabStats.due > 0
+                  ? `Review ${data.vocabStats.due} cards`
+                  : "Practice vocabulary"}{" "}
+                <ArrowRight />
               </Link>
             </Button>
           </>
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           label="Current streak"
           value={`${data.streak.currentStreak} days`}
@@ -117,8 +129,8 @@ export default async function DashboardPage() {
           tone="info"
         />
         <StatCard
-          label="A1 progress"
-          value={`${data.roadmap.levels[0]?.progress ?? 0}%`}
+          label={`${data.roadmap.currentLevel} progress`}
+          value={`${currentLevel?.progress ?? 0}%`}
           hint={`${data.roadmap.totals.completed}/${data.roadmap.totals.total} lessons complete`}
           icon={<GraduationCap />}
           tone="success"
@@ -126,49 +138,69 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
-        <Card className="overflow-hidden">
-          <CardHeader>
-            <div>
-              <CardTitle>Today&apos;s plan</CardTitle>
-              <CardDescription>
-                {data.todayTasks.length} scheduled ·{" "}
-                {data.todayTasks.filter((task) => task.status === "completed").length}{" "}
-                done
-              </CardDescription>
-            </div>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/tasks">
-                All tasks <ArrowRight />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <TodayTasks
-              tasks={data.todayTasks.map((task) => ({
-                id: task.id,
-                title: task.title,
-                status: task.status,
-                priority: task.priority,
-                estimatedMinutes: task.estimatedMinutes,
-                categorySlug: task.categorySlug,
-                categoryLabel: task.categoryLabel,
-              }))}
-            />
-          </CardContent>
-          <div className="mt-5 border-t border-[var(--card-border)] pt-4">
-            <div className="mb-2 flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-muted">
-                <Target className="h-3.5 w-3.5" />
-                Daily goal
-              </span>
-              <span className="text-muted">
-                {formatMinutes(data.goal.completedMinutes)} /{" "}
-                {formatMinutes(data.goal.targetMinutes)}
-              </span>
-            </div>
-            <Progress value={goalPercent} />
-          </div>
-        </Card>
+        <div className="space-y-5">
+          <Card className="flex flex-col">
+            <CardHeader>
+              <div>
+                <CardTitle>Today&apos;s plan</CardTitle>
+                <CardDescription>
+                  {data.todayTasks.length} scheduled · {completedToday} done ·{" "}
+                  {formatMinutes(plannedMinutes)} planned
+                </CardDescription>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/tasks">
+                  All tasks <ArrowRight />
+                </Link>
+              </Button>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col">
+              <TodayTasks
+                tasks={data.todayTasks.map((task) => ({
+                  id: task.id,
+                  title: task.title,
+                  status: task.status,
+                  priority: task.priority,
+                  estimatedMinutes: task.estimatedMinutes,
+                  categorySlug: task.categorySlug,
+                  categoryLabel: task.categoryLabel,
+                }))}
+              />
+              <div className="mt-5 border-t border-[var(--card-border)] pt-4">
+                <div className="mb-2 flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-muted">
+                    <Target className="h-3.5 w-3.5" />
+                    Daily goal
+                  </span>
+                  <span className="tabular-nums text-muted">
+                    {formatMinutes(data.goal.completedMinutes)} /{" "}
+                    {formatMinutes(data.goal.targetMinutes)}
+                  </span>
+                </div>
+                <Progress value={goalPercent} />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>This week</CardTitle>
+                <CardDescription>
+                  {formatMinutes(data.week.minutes)} of{" "}
+                  {formatMinutes(data.week.goal)} weekly goal
+                </CardDescription>
+              </div>
+              <Badge tone="primary">
+                <TrendingUp className="h-3 w-3" />
+                {data.week.percent}%
+              </Badge>
+            </CardHeader>
+            <CardContent>
+              <WeeklyActivityChart data={data.week.days} />
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="space-y-5">
           <Card>
@@ -185,12 +217,12 @@ export default async function DashboardPage() {
               <div className="flex items-center justify-between rounded-xl bg-[var(--primary-soft)] px-3 py-2.5">
                 <div>
                   <p className="text-xs font-medium">Cards waiting</p>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-2xs text-muted">
                     {data.vocabStats.learning} in learning ·{" "}
                     {data.vocabStats.mastered} mastered
                   </p>
                 </div>
-                <p className="text-2xl font-semibold text-[var(--primary)]">
+                <p className="text-2xl font-semibold tabular-nums text-[var(--primary)]">
                   {data.vocabStats.due}
                 </p>
               </div>
@@ -220,11 +252,11 @@ export default async function DashboardPage() {
             <CardContent className="space-y-3">
               {data.roadmap.levels.map((item) => (
                 <div key={item.code}>
-                  <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                  <div className="mb-1.5 flex items-center justify-between text-2xs">
                     <span className="font-medium">
                       {item.code} · {item.name}
                     </span>
-                    <span className="text-muted">
+                    <span className="tabular-nums text-muted">
                       {item.completedLessons}/{item.totalLessons}
                     </span>
                   </div>
@@ -242,94 +274,18 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>This week</CardTitle>
-              <CardDescription>
-                {formatMinutes(data.week.minutes)} of {formatMinutes(data.week.goal)} weekly goal
-              </CardDescription>
-            </div>
-            <Badge tone="primary">
-              <TrendingUp className="h-3 w-3" />
-              {data.week.percent}%
-            </Badge>
-          </CardHeader>
-          <CardContent>
-            <WeeklyActivityChart data={data.week.days} />
-          </CardContent>
-        </Card>
-
+      <div className="grid gap-5 xl:grid-cols-[1.05fr_1fr]">
         <Card>
           <CardHeader>
             <div>
               <CardTitle>Where the time went</CardTitle>
-              <CardDescription>Last 30 days of completed sessions.</CardDescription>
+              <CardDescription>
+                Last 30 days of completed sessions.
+              </CardDescription>
             </div>
           </CardHeader>
           <CardContent>
             <CategoryDonut data={categoryData} />
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-[1fr_0.9fr]">
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Consistency</CardTitle>
-              <CardDescription>
-                {data.consistency}% active over the last 30 days · 90-day view
-              </CardDescription>
-            </div>
-            <Badge tone="success">
-              <Sparkles className="h-3 w-3" />
-              {data.heatmap.filter((day) => day.minutes > 0).length} active days
-            </Badge>
-          </CardHeader>
-          <CardContent>
-            <div className="flex gap-1 overflow-x-auto pb-2">
-              {heatmapWeeks.map((week, weekIndex) => (
-                <div key={weekIndex} className="flex flex-col gap-1">
-                  {week.map((day) => {
-                    const intensity = Math.min(1, day.minutes / 60);
-                    return (
-                      <div
-                        key={day.date}
-                        title={`${day.date}: ${day.minutes} min`}
-                        className="h-3 w-3 rounded-[3px] border border-[var(--card-border)]"
-                        style={{
-                          background:
-                            day.minutes === 0
-                              ? "color-mix(in srgb, var(--muted) 8%, transparent)"
-                              : `color-mix(in srgb, var(--primary) ${25 + intensity * 70}%, transparent)`,
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
-              <span>90 days ago</span>
-              <span className="flex items-center gap-1">
-                Less
-                {[0, 0.25, 0.5, 0.75, 1].map((value) => (
-                  <span
-                    key={value}
-                    className="h-2.5 w-2.5 rounded-[2px]"
-                    style={{
-                      background:
-                        value === 0
-                          ? "color-mix(in srgb, var(--muted) 8%, transparent)"
-                          : `color-mix(in srgb, var(--primary) ${25 + value * 70}%, transparent)`,
-                    }}
-                  />
-                ))}
-                More
-              </span>
-            </div>
           </CardContent>
         </Card>
 
@@ -351,7 +307,7 @@ export default async function DashboardPage() {
               >
                 <GraduationCap className="h-4 w-4 text-[var(--cat-grammar)]" />
                 <p className="mt-2 text-xs font-medium">Grammar</p>
-                <p className="text-[10px] text-muted">
+                <p className="text-2xs text-muted">
                   {data.grammarStats.completed}/{data.grammarStats.total} topics
                 </p>
               </Link>
@@ -361,48 +317,78 @@ export default async function DashboardPage() {
               >
                 <TrendingUp className="h-4 w-4 text-[var(--success)]" />
                 <p className="mt-2 text-xs font-medium">Analytics</p>
-                <p className="text-[10px] text-muted">See the full picture</p>
+                <p className="text-2xs text-muted">See the full picture</p>
               </Link>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {data.upcomingTasks.length > 0 ? (
+      <div
+        className={cn(
+          "grid gap-5",
+          data.upcomingTasks.length > 0 && "xl:grid-cols-[1.5fr_1fr]",
+        )}
+      >
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Coming up</CardTitle>
+              <CardTitle>Consistency</CardTitle>
               <CardDescription>
-                Scheduled after today — keep the week honest.
+                {data.consistency}% active over the last 30 days · 90-day view
               </CardDescription>
             </div>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/planner">
-                Open planner <ArrowRight />
-              </Link>
-            </Button>
+            <Badge tone="success">
+              <Sparkles className="h-3 w-3" />
+              {activeDays} active days
+            </Badge>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <ConsistencyHeatmap
+              days={data.heatmap}
+              activeDays={activeDays}
+              consistency={data.consistency}
+              currentStreak={data.streak.currentStreak}
+              longestStreak={data.streak.longestStreak}
+            />
+          </CardContent>
+        </Card>
+
+        {data.upcomingTasks.length > 0 ? (
+          <Card className="flex flex-col">
+            <CardHeader>
+              <div>
+                <CardTitle>Coming up</CardTitle>
+                <CardDescription>
+                  Scheduled after today — keep the week honest.
+                </CardDescription>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/planner">
+                  Open planner <ArrowRight />
+                </Link>
+              </Button>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col gap-2">
               {data.upcomingTasks.map((task) => (
                 <div
                   key={task.id}
                   className="flex items-center justify-between gap-3 rounded-xl border border-[var(--card-border)] px-3 py-2.5"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium">{task.title}</p>
-                    <p className="text-[10px] text-muted">
-                      {task.scheduledDate} · {formatMinutes(task.estimatedMinutes)}
+                    <p className="truncate text-sm font-medium">{task.title}</p>
+                    <p className="text-2xs text-muted">
+                      {task.scheduledDate} ·{" "}
+                      {formatMinutes(task.estimatedMinutes)}
                     </p>
                   </div>
                   <Badge tone="outline">{task.categoryLabel ?? "Task"}</Badge>
                 </div>
               ))}
-            </div>
-          </CardContent>
-        </Card>
-      ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
+      </div>
     </div>
   );
 }
