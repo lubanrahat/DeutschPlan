@@ -13,7 +13,7 @@ export default async function VerifyEmailPage({
 
   return (
     <div>
-      <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+      <p className="mb-6 text-2xs font-semibold uppercase tracking-[0.22em] text-primary">
         Email verification
       </p>
       <VerifyEmailClient token={token ?? ""} />

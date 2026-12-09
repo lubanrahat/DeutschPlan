@@ -45,7 +45,7 @@ export function LoginForm({
         googleEnabled={googleEnabled}
         githubEnabled={githubEnabled}
       />
-      <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-muted">
+      <div className="flex items-center gap-3 text-2xs uppercase tracking-[0.16em] text-muted">
         <span className="h-px flex-1 bg-[var(--card-border)]" />
         or email
         <span className="h-px flex-1 bg-[var(--card-border)]" />
@@ -135,7 +135,7 @@ export function LoginForm({
           Create an account
         </Link>
       </p>
-      <p className="rounded-xl bg-[var(--primary-soft)] px-3 py-2 text-center text-[11px] text-muted">
+      <p className="rounded-xl bg-[var(--primary-soft)] px-3 py-2 text-center text-xs text-muted">
         Demo account is pre-filled. Or use{" "}
         <span className="font-medium text-foreground">demo@deutschplan.app</span>{" "}
         / <span className="font-medium text-foreground">DeutschPlan123!</span>

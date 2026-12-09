@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Forgot password" };
 export default function ForgotPasswordPage() {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+      <p className="text-2xs font-semibold uppercase tracking-[0.22em] text-primary">
         Password help
       </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">

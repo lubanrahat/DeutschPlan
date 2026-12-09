@@ -111,7 +111,7 @@ export function GrammarPractice({
             return (
               <div
                 key={`${exercise.question}-${index}`}
-                className="rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_42%,transparent)] p-4"
+                className="rounded-2xl border border-[var(--card-border)] bg-[var(--background-elevated)] p-4"
               >
                 <p className="text-sm font-medium">
                   {index + 1}. {exercise.question}
@@ -210,7 +210,7 @@ export function GrammarPractice({
               <ListPlus /> Add revision task
             </Button>
           </div>
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             Current status: {initialStatus.replace("_", " ")} · saved attempts:{" "}
             {initialCompleted} ({initialCorrect} correct)
           </p>

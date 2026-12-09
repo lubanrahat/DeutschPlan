@@ -43,8 +43,14 @@ export function ConsistencyHeatmap({
   const stats = [
     { label: "Active days", value: `${activeDays}/${days.length}` },
     { label: "Consistency", value: `${consistency}%` },
-    { label: "Current streak", value: `${currentStreak} days` },
-    { label: "Best streak", value: `${longestStreak} days` },
+    {
+      label: "Current streak",
+      value: `${currentStreak} ${currentStreak === 1 ? "day" : "days"}`,
+    },
+    {
+      label: "Best streak",
+      value: `${longestStreak} ${longestStreak === 1 ? "day" : "days"}`,
+    },
   ];
 
   const legend = [0, 0.25, 0.5, 0.75, 1];

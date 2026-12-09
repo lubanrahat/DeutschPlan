@@ -128,65 +128,62 @@ export function RoadmapView({
   return (
     <div className="space-y-6">
       {nextLesson ? (
-        <Card variant="strong" className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_0%,var(--primary-soft),transparent_55%)]" />
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-                  Continue where you stopped
-                </p>
-                <h2 className="mt-1 text-lg font-semibold tracking-tight">
-                  {nextLesson.title}
-                </h2>
-                <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
-                  {nextLesson.summary}
-                </p>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-muted">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock3 className="h-3 w-3" />
-                    {formatMinutes(nextLesson.estimatedMinutes)}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <BookOpen className="h-3 w-3" />
-                    {nextLesson.type}
-                  </span>
-                </div>
+        <Card variant="strong" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-2xs font-semibold uppercase tracking-[0.18em] text-muted">
+                Continue where you stopped
+              </p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight">
+                {nextLesson.title}
+              </h2>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
+                {nextLesson.summary}
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
+                <span className="inline-flex items-center gap-1">
+                  <Clock3 className="h-3 w-3" />
+                  {formatMinutes(nextLesson.estimatedMinutes)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <BookOpen className="h-3 w-3" />
+                  {nextLesson.type}
+                </span>
               </div>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <Button
-                onClick={() =>
-                  progress.mutate({
-                    lessonId: nextLesson.id,
-                    status: "in_progress",
-                  })
-                }
-                loading={progress.isPending}
-                variant="secondary"
-              >
-                <PlayCircle /> Start
-              </Button>
-              <Button
-                onClick={() =>
-                  progress.mutate({
-                    lessonId: nextLesson.id,
-                    status: "completed",
-                  })
-                }
-                loading={progress.isPending}
-              >
-                <CheckCircle2 /> Mark complete
-              </Button>
-            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button
+              onClick={() =>
+                progress.mutate({
+                  lessonId: nextLesson.id,
+                  status: "in_progress",
+                })
+              }
+              loading={progress.isPending}
+              variant="secondary"
+            >
+              <PlayCircle /> Start
+            </Button>
+            <Button
+              onClick={() =>
+                progress.mutate({
+                  lessonId: nextLesson.id,
+                  status: "completed",
+                })
+              }
+              loading={progress.isPending}
+            >
+              <CheckCircle2 /> Mark complete
+            </Button>
           </div>
         </Card>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {levels.map((level) => {
           const meta = levelMeta[level.code];
           const active = level.code === activeCode;
@@ -220,10 +217,10 @@ export function RoadmapView({
                 {level.isCurrent ? <Badge tone="primary">Current</Badge> : null}
               </div>
               <p className="mt-3 text-sm font-semibold">{level.name}</p>
-              <p className="mt-0.5 line-clamp-1 text-[11px] text-muted">
+              <p className="mt-0.5 line-clamp-2 min-h-8 text-xs leading-4 text-muted">
                 {level.tagline}
               </p>
-              <div className="mt-3 flex items-center justify-between text-[10px] text-muted">
+              <div className="mt-3 flex items-center justify-between text-2xs text-muted">
                 <span>
                   {level.completedLessons}/{level.totalLessons} lessons
                 </span>
@@ -258,15 +255,12 @@ export function RoadmapView({
               </p>
             </div>
             <div className="w-full max-w-48">
-              <div className="mb-1.5 flex items-center justify-between text-[11px]">
+              <div className="mb-1.5 flex items-center justify-between text-2xs">
                 <span className="text-muted">Level progress</span>
                 <span className="font-medium">{activeLevel.progress}%</span>
               </div>
-              <Progress
-                value={activeLevel.progress}
-                indicatorClassName="bg-[linear-gradient(90deg,var(--primary),var(--accent))]"
-              />
-              <p className="mt-1.5 text-[10px] text-muted">
+              <Progress value={activeLevel.progress} />
+              <p className="mt-1.5 text-2xs text-muted">
                 Mastery estimate {activeLevel.estimatedMastery}%
               </p>
             </div>
@@ -310,7 +304,7 @@ export function RoadmapView({
                     <div className="w-28">
                       <Progress value={module.progress} className="h-1.5" />
                     </div>
-                    <span className="w-12 text-right text-[11px] text-muted">
+                    <span className="w-12 text-right text-2xs text-muted">
                       {module.completedLessons}/{module.totalLessons}
                     </span>
                   </div>
@@ -331,7 +325,7 @@ export function RoadmapView({
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
-                      <div className="space-y-2 px-5 pb-5 pl-[4.5rem]">
+                      <div className="space-y-2 px-5 pb-5 sm:pl-[4.5rem]">
                         {module.lessons.length === 0 ? (
                           <p className="text-xs text-muted">
                             No lessons in this module yet.
@@ -343,7 +337,7 @@ export function RoadmapView({
                             return (
                               <div
                                 key={lesson.id}
-                                className="flex items-center gap-3 rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_42%,transparent)] px-3 py-2.5"
+                                className="flex items-center gap-3 rounded-xl border border-[var(--card-border)] bg-[var(--background-elevated)] px-3 py-2.5"
                               >
                                 {completed ? (
                                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--success)]" />
@@ -355,15 +349,17 @@ export function RoadmapView({
                                 <div className="min-w-0 flex-1">
                                   <p
                                     className={cn(
-                                      "truncate text-[13px] font-medium",
+                                      "line-clamp-2 text-sm font-medium leading-snug sm:line-clamp-1",
                                       completed && "text-muted line-through",
                                     )}
                                   >
                                     {lesson.title}
                                   </p>
-                                  <p className="truncate text-[10px] text-muted">
+                                  <p className="truncate text-2xs text-muted">
                                     {lesson.titleDe ? `${lesson.titleDe} · ` : ""}
-                                    {lesson.type} ·{" "}
+                                    <span className="hidden sm:inline">
+                                      {lesson.type} ·{" "}
+                                    </span>
                                     {formatMinutes(lesson.estimatedMinutes)}
                                   </p>
                                 </div>
@@ -392,12 +388,21 @@ export function RoadmapView({
                                             status: "completed",
                                           })
                                         }
+                                        aria-label={`Mark ${lesson.title} complete`}
+                                        className="gap-0 px-2.5 sm:gap-2 sm:px-3"
                                       >
-                                        <CheckCircle2 /> Complete
+                                        <CheckCircle2 />
+                                        <span className="hidden sm:inline">
+                                          Complete
+                                        </span>
                                       </Button>
                                     </>
                                   ) : (
-                                    <Badge tone="success">Mastery {lesson.mastery}%</Badge>
+                                    <span className="hidden sm:inline-flex">
+                                      <Badge tone="success">
+                                        Mastery {lesson.mastery}%
+                                      </Badge>
+                                    </span>
                                   )}
                                   <Button
                                     variant="ghost"

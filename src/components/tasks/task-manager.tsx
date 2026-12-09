@@ -10,6 +10,8 @@ import {
 import {
   ArrowDownUp,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Pencil,
   Plus,
@@ -72,6 +74,17 @@ const createSchema = z.object({
   estimatedMinutes: z.number().min(5, "At least 5 minutes.").max(480),
 });
 
+function formatScheduled(value: string | null) {
+  return value
+    ? new Date(`${value}T00:00:00`).toLocaleDateString("en", {
+        month: "short",
+        day: "numeric",
+      })
+    : "Unscheduled";
+}
+
+const TASKS_PAGE_SIZE = 20;
+
 export function TaskManager({
   initialTasks,
   today,
@@ -85,6 +98,7 @@ export function TaskManager({
   const [level, setLevel] = useState("all");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("scheduledDate");
+  const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const queryKey = ["tasks", { search, status, level, category, sort }] as const;
@@ -124,6 +138,16 @@ export function TaskManager({
   const overdue = incomplete.filter(
     (task) => task.scheduledDate && task.scheduledDate < today,
   );
+
+  const totalPages = Math.max(1, Math.ceil(tasks.length / TASKS_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const visibleTasks = tasks.slice(
+    (currentPage - 1) * TASKS_PAGE_SIZE,
+    currentPage * TASKS_PAGE_SIZE,
+  );
+  const firstShown = tasks.length === 0 ? 0 : (currentPage - 1) * TASKS_PAGE_SIZE + 1;
+  const lastShown = Math.min(currentPage * TASKS_PAGE_SIZE, tasks.length);
+
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["tasks"] });
@@ -203,7 +227,7 @@ export function TaskManager({
                       {task.description}
                     </p>
                   ) : null}
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-muted">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-2xs text-muted">
                     <span style={{ color: meta?.color }}>
                       {task.categoryLabel ?? meta?.label ?? "Task"}
                     </span>
@@ -237,7 +261,7 @@ export function TaskManager({
             const value = info.getValue();
             const isOverdue =
               value &&
-              value < new Date().toISOString().slice(0, 10) &&
+              value < today &&
               info.row.original.status !== "completed";
             return (
               <span
@@ -246,12 +270,7 @@ export function TaskManager({
                   isOverdue ? "font-medium text-[var(--danger)]" : "text-muted",
                 )}
               >
-                {value
-                  ? new Date(`${value}T00:00:00`).toLocaleDateString("en", {
-                      month: "short",
-                      day: "numeric",
-                    })
-                  : "Unscheduled"}
+                {formatScheduled(value)}
               </span>
             );
           },
@@ -304,15 +323,19 @@ export function TaskManager({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: "Open tasks", value: incomplete.length, tone: "var(--primary)" },
           { label: "Completed", value: completed.length, tone: "var(--success)" },
           { label: "Overdue", value: overdue.length, tone: "var(--danger)" },
         ].map((stat) => (
-          <Card key={stat.label} padding="sm" className="flex items-center justify-between">
-            <span className="text-xs text-muted">{stat.label}</span>
-            <span className="text-xl font-semibold" style={{ color: stat.tone }}>
+          <Card
+            key={stat.label}
+            padding="sm"
+            className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <span className="text-2xs text-muted sm:text-xs">{stat.label}</span>
+            <span className="text-lg font-semibold sm:text-xl" style={{ color: stat.tone }}>
               {stat.value}
             </span>
           </Card>
@@ -320,48 +343,66 @@ export function TaskManager({
       </div>
 
       <Card padding="none" className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[var(--card-border)] p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-xs">
+        <div className="flex flex-col gap-3 border-b border-[var(--card-border)] p-4 xl:flex-row xl:items-center">
+          <div className="relative w-full xl:min-w-44 xl:max-w-sm xl:flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               placeholder="Search tasks…"
               className="pl-9"
               aria-label="Search tasks"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Select value={status} onChange={(event) => setStatus(event.target.value)} className="w-36" aria-label="Filter status">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0">
+            <Select value={status} onChange={(event) => {
+                setStatus(event.target.value);
+                setPage(1);
+              }} className="w-full sm:w-36" aria-label="Filter status">
               <option value="all">All statuses</option>
               <option value="not_started">Not started</option>
               <option value="in_progress">In progress</option>
               <option value="completed">Completed</option>
               <option value="skipped">Skipped</option>
             </Select>
-            <Select value={level} onChange={(event) => setLevel(event.target.value)} className="w-28" aria-label="Filter level">
+            <Select value={level} onChange={(event) => {
+                setLevel(event.target.value);
+                setPage(1);
+              }} className="w-full sm:w-28" aria-label="Filter level">
               <option value="all">All levels</option>
               {["A1", "A2", "B1", "B2", "C1"].map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
             </Select>
-            <Select value={category} onChange={(event) => setCategory(event.target.value)} className="w-36" aria-label="Filter category">
+            <Select value={category} onChange={(event) => {
+                setCategory(event.target.value);
+                setPage(1);
+              }} className="w-full sm:w-40" aria-label="Filter category">
               <option value="all">All categories</option>
               {Object.entries(categoryMeta).map(([slug, meta]) => (
                 <option key={slug} value={slug}>{meta.label}</option>
               ))}
             </Select>
-            <Select value={sort} onChange={(event) => setSort(event.target.value)} className="w-36" aria-label="Sort tasks">
+            <Select value={sort} onChange={(event) => {
+                setSort(event.target.value);
+                setPage(1);
+              }} className="w-full sm:w-36" aria-label="Sort tasks">
               <option value="scheduledDate">By date</option>
               <option value="priority">By priority</option>
               <option value="createdAt">Newest</option>
               <option value="title">A–Z</option>
             </Select>
-            <NewTaskDialog
-              open={dialogOpen}
-              onOpenChange={setDialogOpen}
-              onCreated={refresh}
-            />
+            <div className="col-span-2 sm:contents">
+              <NewTaskDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+                onCreated={refresh}
+                triggerClassName="w-full sm:w-auto"
+              />
+            </div>
           </div>
         </div>
 
@@ -385,49 +426,184 @@ export function TaskManager({
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-sm">
-              <thead>
-                {table.getHeaderGroups().map((group) => (
-                  <tr key={group.id} className="border-b border-[var(--card-border)] text-left">
-                    {group.headers.map((header) => (
-                      <th
-                        key={header.id}
-                        className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"
-                      >
-                        {header.isPlaceholder ? null : (
-                          <table.FlexRender header={header} />
+          <>
+            <div className="divide-y divide-[var(--card-border)] lg:hidden">
+              {visibleTasks.map((task) => {
+                const meta = categoryMeta[task.categorySlug ?? "revision"];
+                const priority = priorityMeta[task.priority];
+                const status = statusMeta[task.status];
+                const isOverdue = Boolean(
+                  task.scheduledDate &&
+                    task.scheduledDate < today &&
+                    task.status !== "completed",
+                );
+                return (
+                  <div key={task.id} className="flex items-start gap-3 p-4">
+                    <button
+                      onClick={() => toggleStatus.mutate(task)}
+                      disabled={toggleStatus.isPending}
+                      className={cn(
+                        "mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-colors",
+                        task.status === "completed"
+                          ? "border-transparent bg-[var(--success)] text-white"
+                          : "border-[var(--card-border-strong)] text-transparent hover:border-[var(--primary)]",
+                      )}
+                      aria-label={`Toggle ${task.title}`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cn(
+                          "text-sm font-medium",
+                          task.status === "completed" && "text-muted line-through",
                         )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-[var(--card-border)] transition-colors last:border-0 hover:bg-[color-mix(in_srgb,var(--primary-soft)_35%,transparent)]"
-                  >
-                    {row.getAllCells().map((cell) => (
-                      <td key={cell.id} className="px-4 py-2.5 align-middle">
-                        <table.FlexRender cell={cell} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      >
+                        {task.title}
+                      </p>
+                      {task.description ? (
+                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">
+                          {task.description}
+                        </p>
+                      ) : null}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-muted">
+                        <span style={{ color: meta?.color }}>
+                          {task.categoryLabel ?? meta?.label ?? "Task"}
+                        </span>
+                        <span>·</span>
+                        <span>{levelMeta[task.level]?.label ?? task.level}</span>
+                        <span>·</span>
+                        <span>{formatMinutes(task.estimatedMinutes)}</span>
+                        <span>·</span>
+                        <span
+                          className={cn(
+                            isOverdue && "font-medium text-[var(--danger)]",
+                          )}
+                        >
+                          {formatScheduled(task.scheduledDate)}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <Badge
+                          tone="outline"
+                          style={{
+                            color: priority?.color,
+                            borderColor: priority?.color,
+                          }}
+                        >
+                          {priority?.label ?? task.priority}
+                        </Badge>
+                        <Badge tone="neutral">{status?.label ?? task.status}</Badge>
+                        <div className="ml-auto flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="iconSm"
+                            onClick={() => duplicate.mutate(task.id)}
+                            aria-label={`Duplicate ${task.title}`}
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="iconSm"
+                            onClick={() => {
+                              if (window.confirm(`Delete “${task.title}”?`)) {
+                                remove.mutate(task.id);
+                              }
+                            }}
+                            aria-label={`Delete ${task.title}`}
+                            className="text-[var(--danger)]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  {table.getHeaderGroups().map((group) => (
+                    <tr key={group.id} className="border-b border-[var(--card-border)] text-left">
+                      {group.headers.map((header) => (
+                        <th
+                          key={header.id}
+                          className="px-4 py-3 text-2xs font-semibold uppercase tracking-[0.14em] text-muted"
+                        >
+                          {header.isPlaceholder ? null : (
+                            <table.FlexRender header={header} />
+                          )}
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody>
+                  {table
+                    .getRowModel()
+                    .rows.slice(
+                      (currentPage - 1) * TASKS_PAGE_SIZE,
+                      currentPage * TASKS_PAGE_SIZE,
+                    )
+                    .map((row) => (
+                    <tr
+                      key={row.id}
+                      className="border-b border-[var(--card-border)] transition-colors last:border-0 hover:bg-[color-mix(in_srgb,var(--primary-soft)_35%,transparent)]"
+                    >
+                      {row.getAllCells().map((cell) => (
+                        <td key={cell.id} className="px-4 py-2.5 align-middle">
+                          <table.FlexRender cell={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
-        <div className="flex items-center justify-between border-t border-[var(--card-border)] px-4 py-3 text-[11px] text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--card-border)] px-4 py-3 text-2xs text-muted">
           <span>
-            {tasks.length} task{tasks.length === 1 ? "" : "s"} shown
+            {tasks.length === 0
+              ? "No tasks"
+              : `Showing ${firstShown}–${lastShown} of ${tasks.length}`}
             {query.isFetching ? " · refreshing…" : ""}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <ArrowDownUp className="h-3 w-3" /> Sorted by {sort}
-          </span>
+          {totalPages > 1 ? (
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="secondary"
+                size="iconSm"
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                disabled={currentPage <= 1}
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="px-1 tabular-nums">
+                Page {currentPage} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="iconSm"
+                onClick={() =>
+                  setPage((value) => Math.min(totalPages, value + 1))
+                }
+                disabled={currentPage >= totalPages}
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <span className="inline-flex items-center gap-1">
+              <ArrowDownUp className="h-3 w-3" /> Sorted by {sort}
+            </span>
+          )}
         </div>
       </Card>
     </div>
@@ -438,10 +614,12 @@ function NewTaskDialog({
   open,
   onOpenChange,
   onCreated,
+  triggerClassName,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
+  triggerClassName?: string;
 }) {
   const form = useForm({
     defaultValues: {
@@ -472,7 +650,7 @@ function NewTaskDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button>
+        <Button className={triggerClassName}>
           <Plus /> New task
         </Button>
       </DialogTrigger>

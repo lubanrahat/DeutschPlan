@@ -102,10 +102,10 @@ export default async function LandingPage() {
               A calmer way to learn German
             </Badge>
             <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl">
-              From <span className="gradient-text">„Hallo“</span> to fluent —
+              From <span className="text-[var(--primary)]">„Hallo“</span> to fluent —
               with a plan that actually holds.
             </h1>
-            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
               DeutschPlan combines a CEFR roadmap, daily planning, FSRS
               flashcards, grammar practice and honest analytics in one premium
               workspace. Learn less randomly. Progress more visibly.
@@ -137,13 +137,11 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <div className="relative animate-fade-up [animation-delay:120ms]">
-            <div className="absolute -left-10 top-10 h-40 w-40 rounded-full bg-[var(--primary)] opacity-20 blur-3xl" />
-            <div className="absolute -right-4 bottom-2 h-44 w-44 rounded-full bg-[var(--accent)] opacity-20 blur-3xl" />
-            <div className="glass-strong aurora-ring relative rounded-3xl p-4 sm:p-5">
+          <div className="animate-fade-up [animation-delay:120ms]">
+            <div className="rounded-3xl border border-[var(--card-border-strong)] bg-[var(--card-solid)] p-4 shadow-[0_30px_70px_-36px_rgba(var(--shadow-color),0.55)] sm:p-5">
               <div className="flex items-center justify-between border-b border-[var(--card-border)] pb-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
+                  <p className="text-2xs font-semibold uppercase tracking-[0.2em] text-muted">
                     Today · A1
                   </p>
                   <p className="mt-1 text-sm font-semibold">Guten Morgen, Rahat</p>
@@ -161,9 +159,9 @@ export default async function LandingPage() {
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_55%,transparent)] p-3"
+                    className="rounded-xl border border-[var(--card-border)] bg-[var(--background-elevated)] p-3"
                   >
-                    <p className="text-[10px] uppercase tracking-wider text-muted">
+                    <p className="text-2xs uppercase tracking-wider text-muted">
                       {stat.label}
                     </p>
                     <p
@@ -183,7 +181,7 @@ export default async function LandingPage() {
                 ].map((task) => (
                   <div
                     key={task.title}
-                    className="flex items-center gap-3 rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_48%,transparent)] px-3 py-2.5"
+                    className="flex items-center gap-3 rounded-xl border border-[var(--card-border)] bg-[var(--background-elevated)] px-3 py-2.5"
                   >
                     <span
                       className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${
@@ -196,19 +194,19 @@ export default async function LandingPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`truncate text-[13px] font-medium ${
+                        className={`truncate text-sm font-medium ${
                           task.done ? "text-muted line-through" : ""
                         }`}
                       >
                         {task.title}
                       </p>
-                      <p className="text-[10px] text-muted">{task.meta}</p>
+                      <p className="text-2xs text-muted">{task.meta}</p>
                     </div>
                   </div>
                 ))}
               </div>
               <div className="mt-4 rounded-xl bg-[var(--primary-soft)] p-3">
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-2xs">
                   <span className="font-medium text-[var(--primary)]">
                     Weekly goal
                   </span>
@@ -224,7 +222,7 @@ export default async function LandingPage() {
 
         <section id="features" className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8">
           <div className="mb-10 max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            <p className="text-2xs font-semibold uppercase tracking-[0.22em] text-primary">
               Everything in one place
             </p>
             <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -239,7 +237,7 @@ export default async function LandingPage() {
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
-                <Card key={feature.title} className="animate-fade-up p-6">
+                <Card key={feature.title} className="p-6">
                   <div
                     className="grid h-11 w-11 place-items-center rounded-xl"
                     style={{
@@ -249,7 +247,7 @@ export default async function LandingPage() {
                   >
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-5 text-[15px] font-semibold">
+                  <h3 className="mt-5 text-base font-semibold">
                     {feature.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -262,7 +260,7 @@ export default async function LandingPage() {
         </section>
 
         <section id="roadmap" className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8">
-          <div className="glass overflow-hidden rounded-3xl p-6 sm:p-10">
+          <div className="overflow-hidden rounded-3xl border border-[var(--card-border)] bg-[var(--card-solid)] p-6 sm:p-10">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
               <div>
                 <Badge tone="accent" className="mb-4">
@@ -293,7 +291,7 @@ export default async function LandingPage() {
                 ].map((level) => (
                   <div
                     key={level.code}
-                    className="rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_42%,transparent)] p-4"
+                    className="rounded-2xl border border-[var(--card-border)] bg-[var(--background-elevated)] p-4"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">

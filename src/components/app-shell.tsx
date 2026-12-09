@@ -170,7 +170,7 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex min-h-11 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors",
+                  "flex min-h-11 min-w-14 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-2xs font-medium transition-colors",
                   active ? "text-primary" : "text-muted",
                 )}
                 aria-current={active ? "page" : undefined}

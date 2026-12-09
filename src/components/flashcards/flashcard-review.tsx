@@ -140,7 +140,7 @@ export function FlashcardReview({
               key={item.label}
               className="rounded-xl border border-[var(--card-border)] p-3"
             >
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+              <p className="text-2xs uppercase tracking-wider text-muted">
                 {item.label}
               </p>
               <p className="mt-1 text-xl font-semibold">{item.value}</p>
@@ -192,14 +192,16 @@ export function FlashcardReview({
           exit={{ opacity: 0, y: -12, scale: 0.99 }}
           transition={{ duration: 0.22 }}
         >
-          <Card variant="strong" className="relative min-h-[360px] overflow-hidden p-0">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,var(--primary-soft),transparent_45%)]" />
+          <Card
+            variant="strong"
+            className="relative min-h-[280px] overflow-hidden p-0 sm:min-h-[360px]"
+          >
             <button
               onClick={() => setRevealed((value) => !value)}
-              className="relative flex min-h-[360px] w-full flex-col items-center justify-center px-6 py-12 text-center"
+              className="relative flex min-h-[280px] w-full flex-col items-center justify-center px-6 py-10 text-center sm:min-h-[360px] sm:py-12"
               aria-label={revealed ? "Hide answer" : "Reveal answer"}
             >
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-muted">
+              <div className="flex items-center gap-2 text-2xs uppercase tracking-[0.2em] text-muted">
                 <span>{current.level}</span>
                 <span>·</span>
                 <span>{current.topic}</span>
@@ -244,7 +246,7 @@ export function FlashcardReview({
                     </p>
                   ) : null}
                   {current.exampleDe ? (
-                    <div className="rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_55%,transparent)] px-4 py-3">
+                    <div className="rounded-xl border border-[var(--card-border)] bg-[var(--background-elevated)] px-4 py-3">
                       <p className="text-sm italic">„{current.exampleDe}“</p>
                       {current.exampleEn ? (
                         <p className="mt-1 text-xs text-muted">{current.exampleEn}</p>
@@ -275,11 +277,11 @@ export function FlashcardReview({
                 <span className="text-sm font-semibold" style={{ color: item.tone }}>
                   {item.label}
                 </span>
-                <span className="rounded-md bg-[color-mix(in_srgb,var(--muted)_10%,transparent)] px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                <span className="rounded-md bg-[color-mix(in_srgb,var(--muted)_10%,transparent)] px-1.5 py-0.5 font-mono text-2xs text-muted">
                   {gradeIndex + 1}
                 </span>
               </div>
-              <p className="mt-0.5 text-[10px] text-muted">{item.hint}</p>
+              <p className="mt-0.5 text-2xs text-muted">{item.hint}</p>
             </button>
           ))}
         </div>
@@ -291,7 +293,7 @@ export function FlashcardReview({
         </div>
       )}
 
-      <p className="text-center text-[11px] text-muted">
+      <p className="text-center text-xs text-muted">
         Grades feed the FSRS scheduler: <kbd>1</kbd> again · <kbd>2</kbd> hard ·{" "}
         <kbd>3</kbd> good · <kbd>4</kbd> easy
       </p>

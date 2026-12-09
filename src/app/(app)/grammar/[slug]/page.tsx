@@ -90,7 +90,7 @@ export default async function GrammarTopicPage({ params }: Props) {
               <span className="font-semibold">{topic.progress.mastery}%</span>
             </div>
             <Progress value={topic.progress.mastery} className="mt-2 h-1.5" />
-            <p className="mt-2 text-[10px] text-muted">
+            <p className="mt-2 text-2xs text-muted">
               {topic.progress.exercisesCompleted} attempts ·{" "}
               {topic.progress.exercisesCorrect} correct
             </p>
@@ -152,12 +152,12 @@ export default async function GrammarTopicPage({ params }: Props) {
             {topic.examples.map((example, index) => (
               <div
                 key={`${example.de}-${index}`}
-                className="rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_42%,transparent)] p-3"
+                className="rounded-xl border border-[var(--card-border)] bg-[var(--background-elevated)] p-3"
               >
                 <p className="text-sm font-medium">{example.de}</p>
                 <p className="mt-0.5 text-xs text-muted">{example.en}</p>
                 {example.note ? (
-                  <p className="mt-1 text-[10px] text-[var(--primary)]">
+                  <p className="mt-1 text-2xs text-[var(--primary)]">
                     {example.note}
                   </p>
                 ) : null}
@@ -187,7 +187,7 @@ export default async function GrammarTopicPage({ params }: Props) {
                     <CheckCircle2 className="h-3 w-3" />
                     {mistake.right}
                   </p>
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted">
+                  <p className="mt-1 text-2xs leading-relaxed text-muted">
                     {mistake.why}
                   </p>
                 </div>
@@ -248,7 +248,7 @@ export default async function GrammarTopicPage({ params }: Props) {
         </div>
       ) : null}
 
-      <p className="text-center text-[11px] text-muted">
+      <p className="text-center text-xs text-muted">
         <BookOpen className="mr-1 inline h-3 w-3" />
         Tip: read the German explanation aloud before the practice.
       </p>

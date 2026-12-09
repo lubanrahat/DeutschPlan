@@ -151,7 +151,7 @@ export function StudyTimer({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_52%,transparent)] p-5">
+    <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--background-elevated)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-2xs font-semibold uppercase tracking-[0.18em] text-muted">
@@ -180,7 +180,7 @@ export function StudyTimer({ compact = false }: { compact?: boolean }) {
               <Select
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                className="w-36 shrink-0"
+                className="w-full sm:w-36 sm:shrink-0"
                 aria-label="Study category"
               >
                 {categories.map((value) => (
@@ -189,7 +189,11 @@ export function StudyTimer({ compact = false }: { compact?: boolean }) {
                   </option>
                 ))}
               </Select>
-              <Button onClick={() => start.mutate()} loading={start.isPending}>
+              <Button
+                onClick={() => start.mutate()}
+                loading={start.isPending}
+                className="w-full sm:w-auto"
+              >
                 <Play />
                 Start session
               </Button>

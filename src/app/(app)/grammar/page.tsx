@@ -110,7 +110,7 @@ export default async function GrammarPage() {
                   </span>
                   <div>
                     <h2 className="text-sm font-semibold">{meta.name}</h2>
-                    <p className="text-[11px] text-muted">
+                    <p className="text-2xs text-muted">
                       {levelCompleted}/{levelTopics.length} topics complete
                     </p>
                   </div>
@@ -151,12 +151,12 @@ export default async function GrammarPage() {
                           <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                         </CardHeader>
                         <CardContent>
-                          <div className="flex items-center justify-between text-[10px] text-muted">
+                          <div className="flex items-center justify-between text-2xs text-muted">
                             <span>Mastery</span>
                             <span>{topic.mastery ?? 0}%</span>
                           </div>
                           <Progress value={topic.mastery ?? 0} className="mt-1.5 h-1.5" />
-                          <p className="mt-3 text-[10px] text-muted">
+                          <p className="mt-3 text-2xs text-muted">
                             {topic.exercisesCompleted} exercises attempted ·{" "}
                             {topic.exercisesCorrect} correct
                           </p>

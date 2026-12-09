@@ -56,7 +56,7 @@ export function RegisterForm({
         googleEnabled={googleEnabled}
         githubEnabled={githubEnabled}
       />
-      <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-muted">
+      <div className="flex items-center gap-3 text-2xs uppercase tracking-[0.16em] text-muted">
         <span className="h-px flex-1 bg-[var(--card-border)]" />
         or email
         <span className="h-px flex-1 bg-[var(--card-border)]" />

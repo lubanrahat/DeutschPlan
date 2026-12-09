@@ -265,41 +265,6 @@ body::after {
   border: 1px solid var(--card-border);
 }
 
-@utility gradient-text {
-  background: linear-gradient(
-    115deg,
-    var(--foreground) 10%,
-    color-mix(in srgb, var(--primary) 82%, var(--foreground)) 55%,
-    var(--accent) 105%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@utility aurora-ring {
-  position: relative;
-}
-.aurora-ring::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--primary) 55%, transparent),
-    transparent 38%,
-    transparent 62%,
-    color-mix(in srgb, var(--accent) 45%, transparent)
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
 @keyframes fade-up {
   from {
     opacity: 0;

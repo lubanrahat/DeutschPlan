@@ -99,8 +99,8 @@ export default async function AnalyticsPage() {
         />
         <StatCard
           label="Current streak"
-          value={`${data.streak.currentStreak} days`}
-          hint={`Longest ${data.streak.longestStreak} days`}
+          value={`${data.streak.currentStreak} ${data.streak.currentStreak === 1 ? "day" : "days"}`}
+          hint={`Longest ${data.streak.longestStreak} ${data.streak.longestStreak === 1 ? "day" : "days"}`}
           icon={<Flame />}
           tone="accent"
         />

@@ -44,6 +44,15 @@ function greeting() {
   return "Guten Abend";
 }
 
+function formatShortDay(value: string | null) {
+  return value
+    ? new Date(`${value}T00:00:00`).toLocaleDateString("en", {
+        month: "short",
+        day: "numeric",
+      })
+    : "Unscheduled";
+}
+
 export default async function DashboardPage() {
   const session = await requireSession();
   const data = await getDashboardData(session.user.id);
@@ -109,8 +118,8 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           label="Current streak"
-          value={`${data.streak.currentStreak} days`}
-          hint={`Longest ${data.streak.longestStreak} days`}
+          value={`${data.streak.currentStreak} ${data.streak.currentStreak === 1 ? "day" : "days"}`}
+          hint={`Longest ${data.streak.longestStreak} ${data.streak.longestStreak === 1 ? "day" : "days"}`}
           icon={<Flame />}
           tone="accent"
         />
@@ -378,7 +387,7 @@ export default async function DashboardPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{task.title}</p>
                     <p className="text-2xs text-muted">
-                      {task.scheduledDate} ·{" "}
+                      {formatShortDay(task.scheduledDate)} ·{" "}
                       {formatMinutes(task.estimatedMinutes)}
                     </p>
                   </div>

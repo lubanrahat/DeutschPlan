@@ -4,6 +4,8 @@ import { useForm } from "@tanstack/react-form";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Plus,
   Search,
@@ -36,7 +38,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { articleColor, levelMeta } from "@/lib/constants";
-import { apiFetch, jsonBody } from "@/lib/fetcher";
+import { apiFetch, apiFetchPage, jsonBody } from "@/lib/fetcher";
 import { cn, relativeDueLabel } from "@/lib/utils";
 
 export type VocabularyRow = {
@@ -72,12 +74,16 @@ const wordTypes = [
   "other",
 ];
 
+const PAGE_SIZE = 12;
+
 export function VocabularyManager({
   initialWords,
   initialTopics,
+  initialTotal,
 }: {
   initialWords: VocabularyRow[];
   initialTopics: string[];
+  initialTotal: number;
 }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -85,10 +91,16 @@ export function VocabularyManager({
   const [status, setStatus] = useState("all");
   const [topic, setTopic] = useState("all");
   const [dueOnly, setDueOnly] = useState(false);
+  const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const params = new URLSearchParams({ pageSize: "100", sort: "createdAt", order: "desc" });
+  const params = new URLSearchParams({
+    pageSize: String(PAGE_SIZE),
+    page: String(page),
+    sort: "createdAt",
+    order: "desc",
+  });
   if (search) params.set("search", search);
   if (level !== "all") params.set("level", level);
   if (status !== "all") params.set("status", status);
@@ -96,16 +108,36 @@ export function VocabularyManager({
   if (dueOnly) params.set("due", "true");
 
   const isDefault =
-    !search && level === "all" && status === "all" && topic === "all" && !dueOnly;
+    page === 1 &&
+    !search &&
+    level === "all" &&
+    status === "all" &&
+    topic === "all" &&
+    !dueOnly;
 
   const query = useQuery({
-    queryKey: ["vocabulary", { search, level, status, topic, dueOnly }],
-    queryFn: () => apiFetch<VocabularyRow[]>(`/api/v1/vocabulary?${params.toString()}`),
-    initialData: isDefault ? initialWords : undefined,
+    queryKey: ["vocabulary", { search, level, status, topic, dueOnly, page }],
+    queryFn: () =>
+      apiFetchPage<VocabularyRow[]>(`/api/v1/vocabulary?${params.toString()}`),
+    initialData: isDefault
+      ? {
+          data: initialWords,
+          meta: {
+            page: 1,
+            pageSize: PAGE_SIZE,
+            total: initialTotal,
+            totalPages: Math.max(1, Math.ceil(initialTotal / PAGE_SIZE)),
+          },
+        }
+      : undefined,
     placeholderData: keepPreviousData,
   });
 
-  const words = query.data ?? [];
+  const words = query.data?.data ?? [];
+  const total = query.data?.meta.total ?? words.length;
+  const totalPages = Math.max(1, query.data?.meta.totalPages ?? 1);
+  const firstShown = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const lastShown = Math.min(page * PAGE_SIZE, total);
   const topics = Array.from(
     new Set([...initialTopics, ...words.map((word) => word.topic)]),
   );
@@ -121,6 +153,7 @@ export function VocabularyManager({
       apiFetch(`/api/v1/vocabulary/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       toast.success("Word removed");
+      if (words.length === 1 && page > 1) setPage((value) => value - 1);
       refresh();
     },
     onError: (error: Error) => toast.error(error.message),
@@ -176,31 +209,43 @@ export function VocabularyManager({
   return (
     <div className="space-y-5">
       <Card padding="none" className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[var(--card-border)] p-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-xs">
+        <div className="flex flex-col gap-3 border-b border-[var(--card-border)] p-4 xl:flex-row xl:items-center">
+          <div className="relative w-full xl:min-w-44 xl:max-w-sm xl:flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search German, English or Bengali…"
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Search words…"
               className="pl-9"
-              aria-label="Search vocabulary"
+              aria-label="Search German, English or Bengali vocabulary"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Select value={level} onChange={(event) => setLevel(event.target.value)} className="w-28" aria-label="Filter level">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0">
+            <Select value={level} onChange={(event) => {
+                setLevel(event.target.value);
+                setPage(1);
+              }} className="w-full sm:w-28" aria-label="Filter level">
               <option value="all">All levels</option>
               {["A1", "A2", "B1", "B2", "C1"].map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
             </Select>
-            <Select value={topic} onChange={(event) => setTopic(event.target.value)} className="w-36" aria-label="Filter topic">
+            <Select value={topic} onChange={(event) => {
+                setTopic(event.target.value);
+                setPage(1);
+              }} className="w-full sm:w-36" aria-label="Filter topic">
               <option value="all">All topics</option>
               {topics.map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
             </Select>
-            <Select value={status} onChange={(event) => setStatus(event.target.value)} className="w-32" aria-label="Filter status">
+            <Select value={status} onChange={(event) => {
+                setStatus(event.target.value);
+                setPage(1);
+              }} className="w-full sm:w-32" aria-label="Filter status">
               <option value="all">All statuses</option>
               <option value="new">New</option>
               <option value="learning">Learning</option>
@@ -209,41 +254,48 @@ export function VocabularyManager({
             </Select>
             <Button
               variant={dueOnly ? "primary" : "secondary"}
-              onClick={() => setDueOnly((value) => !value)}
-              size="md"
+              onClick={() => {
+                setDueOnly((value) => !value);
+                setPage(1);
+              }}
+              className="w-full sm:w-auto"
             >
               Due only
             </Button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) handleFile(file);
-                event.target.value = "";
-              }}
-            />
-            <Button
-              variant="secondary"
-              onClick={() => fileRef.current?.click()}
-              loading={importCsv.isPending}
-            >
-              <Upload /> Import
-            </Button>
-            <Button asChild variant="secondary">
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a href="/api/v1/vocabulary/export">
-                <Download /> Export
-              </a>
-            </Button>
-            <AddWordDialog
-              open={dialogOpen}
-              onOpenChange={setDialogOpen}
-              topics={topics}
-              onCreated={refresh}
-            />
+            <div className="col-span-2 grid grid-cols-3 gap-2 sm:contents">
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) handleFile(file);
+                  event.target.value = "";
+                }}
+              />
+              <Button
+                variant="secondary"
+                onClick={() => fileRef.current?.click()}
+                loading={importCsv.isPending}
+                className="w-full sm:w-auto"
+              >
+                <Upload /> Import
+              </Button>
+              <Button asChild variant="secondary" className="w-full sm:w-auto">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/api/v1/vocabulary/export">
+                  <Download /> Export
+                </a>
+              </Button>
+              <AddWordDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+                topics={topics}
+                onCreated={refresh}
+                triggerClassName="w-full sm:w-auto"
+              />
+            </div>
           </div>
         </div>
 
@@ -287,11 +339,11 @@ export function VocabularyManager({
                             {word.article}
                           </span>
                         ) : null}
-                        <h3 className="truncate text-[15px] font-semibold">{word.german}</h3>
+                        <h3 className="truncate text-base font-semibold">{word.german}</h3>
                       </div>
                       <p className="truncate text-xs text-muted">{word.english}</p>
                       {word.bengali ? (
-                        <p className="mt-0.5 truncate text-[11px] text-muted-soft">{word.bengali}</p>
+                        <p className="mt-0.5 truncate text-xs text-muted-soft">{word.bengali}</p>
                       ) : null}
                     </div>
                     <Badge tone={due ? "accent" : "neutral"} className="shrink-0">
@@ -300,18 +352,18 @@ export function VocabularyManager({
                   </div>
 
                   {word.plural ? (
-                    <p className="mt-2 text-[11px] text-muted">
+                    <p className="mt-2 text-xs text-muted">
                       Plural: <span className="text-foreground/80">{word.plural}</span>
                     </p>
                   ) : null}
                   {word.exampleDe ? (
-                    <p className="mt-2 line-clamp-2 text-[11px] italic leading-relaxed text-muted">
+                    <p className="mt-2 line-clamp-2 text-xs italic leading-relaxed text-muted">
                       „{word.exampleDe}“
                     </p>
                   ) : null}
 
-                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[10px] text-muted">
-                    <Badge tone="outline" className="!text-2xs">
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-2xs text-muted">
+                    <Badge tone="outline">
                       {levelMeta[word.level]?.label ?? word.level}
                     </Badge>
                     <span>{word.topic}</span>
@@ -327,7 +379,7 @@ export function VocabularyManager({
                   <div className="mt-2 flex items-center justify-between border-t border-[var(--card-border)] pt-2">
                     <span
                       className={cn(
-                        "text-[10px]",
+                        "text-2xs",
                         due ? "font-medium text-[var(--accent)]" : "text-muted",
                       )}
                     >
@@ -336,7 +388,7 @@ export function VocabularyManager({
                     <Button
                       variant="ghost"
                       size="iconSm"
-                      className="text-[var(--danger)] opacity-0 transition-opacity group-hover:opacity-100"
+                      className="text-muted hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
                       onClick={() => {
                         if (window.confirm(`Delete “${word.german}”?`)) {
                           remove.mutate(word.id);
@@ -352,9 +404,42 @@ export function VocabularyManager({
             })}
           </div>
         )}
-        <div className="flex items-center justify-between border-t border-[var(--card-border)] px-4 py-3 text-[11px] text-muted">
-          <span>{words.length} words shown</span>
-          <span>{dueOnly ? "Filtering due words" : "All vocabulary"}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--card-border)] px-4 py-3 text-2xs text-muted">
+          <span>
+            {total === 0
+              ? "No words"
+              : `Showing ${firstShown}–${lastShown} of ${total}`}
+            {query.isFetching ? " · refreshing…" : ""}
+          </span>
+          {totalPages > 1 ? (
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="secondary"
+                size="iconSm"
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                disabled={page <= 1}
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="px-1 tabular-nums">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="iconSm"
+                onClick={() =>
+                  setPage((value) => Math.min(totalPages, value + 1))
+                }
+                disabled={page >= totalPages}
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <span>{dueOnly ? "Filtering due words" : "All vocabulary"}</span>
+          )}
         </div>
       </Card>
     </div>
@@ -366,11 +451,13 @@ function AddWordDialog({
   onOpenChange,
   topics,
   onCreated,
+  triggerClassName,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   topics: string[];
   onCreated: () => void;
+  triggerClassName?: string;
 }) {
   const form = useForm({
     defaultValues: {
@@ -404,7 +491,7 @@ function AddWordDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button>
+        <Button className={triggerClassName}>
           <Plus /> Add word
         </Button>
       </DialogTrigger>

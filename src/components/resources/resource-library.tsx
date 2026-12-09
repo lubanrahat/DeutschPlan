@@ -147,15 +147,19 @@ export function ResourceLibrary({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: "In library", value: stats.total, color: "var(--primary)" },
           { label: "Completed", value: stats.completed, color: "var(--success)" },
           { label: "Bookmarked", value: stats.bookmarked, color: "var(--accent)" },
         ].map((item) => (
-          <Card key={item.label} padding="sm" className="flex items-center justify-between">
-            <span className="text-xs text-muted">{item.label}</span>
-            <span className="text-xl font-semibold" style={{ color: item.color }}>
+          <Card
+            key={item.label}
+            padding="sm"
+            className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <span className="text-2xs text-muted sm:text-xs">{item.label}</span>
+            <span className="text-lg font-semibold sm:text-xl" style={{ color: item.color }}>
               {item.value}
             </span>
           </Card>
@@ -163,8 +167,8 @@ export function ResourceLibrary({
       </div>
 
       <Card padding="none" className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[var(--card-border)] p-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-xs">
+        <div className="flex flex-col gap-3 border-b border-[var(--card-border)] p-4 xl:flex-row xl:items-center">
+          <div className="relative w-full xl:min-w-44 xl:max-w-sm xl:flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               value={search}
@@ -174,11 +178,11 @@ export function ResourceLibrary({
               aria-label="Search resources"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0">
             <Select
               value={type}
               onChange={(event) => setType(event.target.value)}
-              className="w-32"
+              className="w-full sm:w-32"
               aria-label="Filter type"
             >
               <option value="all">All types</option>
@@ -191,7 +195,7 @@ export function ResourceLibrary({
             <Select
               value={level}
               onChange={(event) => setLevel(event.target.value)}
-              className="w-28"
+              className="w-full sm:w-32"
               aria-label="Filter level"
             >
               <option value="all">All levels</option>
@@ -201,17 +205,21 @@ export function ResourceLibrary({
                 </option>
               ))}
             </Select>
-            <Button
-              variant={bookmarkedOnly ? "primary" : "secondary"}
-              onClick={() => setBookmarkedOnly((value) => !value)}
-            >
-              <Bookmark /> Bookmarked
-            </Button>
-            <AddResourceDialog
-              open={dialogOpen}
-              onOpenChange={setDialogOpen}
-              onCreated={refresh}
-            />
+            <div className="col-span-2 grid grid-cols-2 gap-2 sm:contents">
+              <Button
+                variant={bookmarkedOnly ? "primary" : "secondary"}
+                onClick={() => setBookmarkedOnly((value) => !value)}
+                className="w-full sm:w-auto"
+              >
+                <Bookmark /> Bookmarked
+              </Button>
+              <AddResourceDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+                onCreated={refresh}
+                triggerClassName="w-full sm:w-auto"
+              />
+            </div>
           </div>
         </div>
 
@@ -281,7 +289,7 @@ export function ResourceLibrary({
                       <Button
                         variant="ghost"
                         size="iconSm"
-                        className="text-[var(--danger)] opacity-0 transition-opacity group-hover:opacity-100"
+                        className="text-muted hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
                         onClick={() => {
                           if (window.confirm(`Delete “${resource.title}”?`)) {
                             remove.mutate(resource.id);
@@ -295,12 +303,9 @@ export function ResourceLibrary({
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <Badge tone="outline" className="!text-2xs">
-                      {meta.label}
-                    </Badge>
+                    <Badge tone="outline">{meta.label}</Badge>
                     <Badge
                       tone="outline"
-                      className="!text-2xs"
                       style={{
                         color: levelMeta[resource.level]?.color,
                         borderColor: levelMeta[resource.level]?.color,
@@ -308,14 +313,14 @@ export function ResourceLibrary({
                     >
                       {resource.level}
                     </Badge>
-                    <span className="text-[10px] text-muted">{resource.category}</span>
+                    <span className="text-2xs text-muted">{resource.category}</span>
                   </div>
 
                   <h3 className="mt-2 line-clamp-2 text-sm font-semibold">
                     {resource.title}
                   </h3>
                   {resource.description ? (
-                    <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-muted">
+                    <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted">
                       {resource.description}
                     </p>
                   ) : null}
@@ -329,7 +334,7 @@ export function ResourceLibrary({
                         })
                       }
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-medium transition-colors",
+                        "inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
                         resource.completed
                           ? "text-[var(--success)]"
                           : "text-muted hover:text-foreground",
@@ -343,7 +348,7 @@ export function ResourceLibrary({
                         href={resource.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-medium text-primary hover:underline"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-primary hover:underline"
                       >
                         Open <ExternalLink className="h-3 w-3" />
                       </a>
@@ -354,7 +359,7 @@ export function ResourceLibrary({
             })}
           </div>
         )}
-        <div className="flex items-center justify-between border-t border-[var(--card-border)] px-4 py-3 text-[11px] text-muted">
+        <div className="flex items-center justify-between border-t border-[var(--card-border)] px-4 py-3 text-2xs text-muted">
           <span>{resources.length} resources shown</span>
           <span>{query.isFetching ? "Refreshing…" : "Saved in PostgreSQL"}</span>
         </div>
@@ -367,10 +372,12 @@ function AddResourceDialog({
   open,
   onOpenChange,
   onCreated,
+  triggerClassName,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
+  triggerClassName?: string;
 }) {
   const form = useForm({
     defaultValues: {
@@ -400,7 +407,7 @@ function AddResourceDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button>
+        <Button className={triggerClassName}>
           <Plus /> Add resource
         </Button>
       </DialogTrigger>

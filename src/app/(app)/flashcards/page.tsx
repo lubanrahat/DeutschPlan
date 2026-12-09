@@ -22,11 +22,11 @@ export default async function FlashcardsPage() {
         title="Flashcards"
         description="A focused review session scheduled by FSRS. Reveal, grade honestly, and the algorithm handles the rest."
       />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard
           label="Due now"
           value={queue.stats.due}
-          hint="Across your whole collection"
+          hint="Across all decks"
           icon={<Brain />}
           tone="accent"
         />

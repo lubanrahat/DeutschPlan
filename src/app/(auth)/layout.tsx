@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/primitives";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative grid min-h-dvh lg:grid-cols-[1.05fr_0.95fr]">
-      <aside className="relative hidden overflow-hidden border-r border-[var(--card-border)] p-10 lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden border-r border-[var(--card-border)] bg-[color-mix(in_srgb,var(--primary-soft)_32%,var(--background))] p-10 lg:flex lg:flex-col lg:justify-between">
         <div className="relative z-10">
           <Brand />
         </div>
@@ -44,9 +44,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             Back home <ArrowUpRight className="h-3 w-3" />
           </Link>
         </div>
-        <div className="pointer-events-none absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-[var(--primary)] opacity-[0.13] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-16 right-0 h-72 w-72 rounded-full bg-[var(--accent)] opacity-[0.12] blur-3xl" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,var(--primary-soft),transparent_45%)]" />
       </aside>
 
       <main className="relative flex min-h-dvh flex-col">

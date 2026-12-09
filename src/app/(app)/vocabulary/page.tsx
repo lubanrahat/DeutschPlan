@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Vocabulary" };
 
 export default async function VocabularyPage() {
   const session = await requireSession();
-  const query = vocabularyQuerySchema.parse({ pageSize: "100" });
+  const query = vocabularyQuerySchema.parse({ pageSize: "12" });
   const result = await listVocabulary(session.user.id, query);
 
   return (
@@ -26,6 +26,7 @@ export default async function VocabularyPage() {
       <VocabularyManager
         initialWords={result.rows as VocabularyRow[]}
         initialTopics={result.topics}
+        initialTotal={result.total}
       />
     </div>
   );

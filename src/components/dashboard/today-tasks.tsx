@@ -69,7 +69,7 @@ export function TodayTasks({
           <li
             key={task.id}
             className={cn(
-              "group flex items-center gap-3 rounded-xl border border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_48%,transparent)] px-3 py-2.5 transition-colors hover:border-[var(--card-border-strong)]",
+              "group flex items-center gap-3 rounded-xl border border-[var(--card-border)] bg-[var(--background-elevated)] px-3 py-2.5 transition-colors hover:border-[var(--card-border-strong)]",
               completed && "opacity-65",
             )}
           >

@@ -182,7 +182,7 @@ function ProfileForm({
             <div>
               <Label htmlFor="profile-email">Email</Label>
               <Input id="profile-email" value={profile.email} disabled />
-              <p className="mt-1 flex items-center gap-1 text-[10px] text-muted">
+              <p className="mt-1 flex items-center gap-1 text-2xs text-muted">
                 {profile.emailVerified ? (
                   <>
                     <BadgeCheck className="h-3 w-3 text-[var(--success)]" /> Verified
@@ -334,7 +334,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
           <CardTitle>Study preferences</CardTitle>
           <CardDescription>
             Defaults for your planner, timer and reminders. Saved to{" "}
-            <span className="font-mono text-[11px]">user_settings</span>.
+            <span className="font-mono text-xs">user_settings</span>.
           </CardDescription>
         </div>
         <Badge tone="primary">
@@ -527,8 +527,8 @@ function PreferencesForm({ settings }: { settings: Settings }) {
                         {field.state.value ? <Check className="h-3 w-3" /> : null}
                       </span>
                       <span>
-                        <span className="block text-[13px] font-medium">{label}</span>
-                        <span className="block text-[11px] text-muted">{hint}</span>
+                        <span className="block text-sm font-medium">{label}</span>
+                        <span className="block text-xs text-muted">{hint}</span>
                       </span>
                     </button>
                   )}

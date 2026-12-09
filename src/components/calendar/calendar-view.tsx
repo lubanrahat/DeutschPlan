@@ -138,7 +138,7 @@ export function CalendarView({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] p-4">
           <div>
             <p className="text-sm font-semibold">{bounds.label}</p>
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               {formatMinutes(monthMinutes)} studied · {monthDone}/{monthTasks.length} tasks
               done
             </p>
@@ -173,7 +173,7 @@ export function CalendarView({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 border-b border-[var(--card-border)] text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+        <div className="grid grid-cols-7 border-b border-[var(--card-border)] text-center text-2xs font-semibold uppercase tracking-[0.12em] text-muted">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label) => (
             <div key={label} className="py-2">
               {label}
@@ -192,7 +192,7 @@ export function CalendarView({
                 key={cell.key}
                 onClick={() => setSelected(cell.key)}
                 className={cn(
-                  "relative min-h-20 border-b border-r border-[var(--card-border)] p-2 text-left align-top transition-colors last:border-r-0 hover:bg-[var(--primary-soft)]",
+                  "relative min-h-14 border-b border-r border-[var(--card-border)] p-1.5 text-left align-top transition-colors last:border-r-0 hover:bg-[var(--primary-soft)] sm:min-h-20 sm:p-2",
                   !cell.inMonth && "opacity-40",
                   selected === cell.key && "bg-[var(--primary-soft)]",
                 )}
@@ -200,7 +200,7 @@ export function CalendarView({
               >
                 <span
                   className={cn(
-                    "grid h-6 w-6 place-items-center rounded-full text-[11px] font-medium",
+                    "grid h-6 w-6 place-items-center rounded-full text-xs font-medium",
                     cell.isToday && "bg-[var(--primary)] text-[var(--primary-foreground)]",
                   )}
                 >
@@ -215,7 +215,7 @@ export function CalendarView({
                   />
                 ) : null}
                 {tasks.length > 0 ? (
-                  <div className="mt-1.5 space-y-0.5">
+                  <div className="mt-1.5 hidden space-y-0.5 sm:block">
                     {tasks.slice(0, 2).map((task) => (
                       <p
                         key={task.id}
@@ -234,6 +234,21 @@ export function CalendarView({
                     ) : null}
                   </div>
                 ) : null}
+                {tasks.length > 0 ? (
+                  <div className="mt-1.5 flex gap-0.5 sm:hidden" aria-hidden>
+                    {tasks.slice(0, 3).map((task) => (
+                      <span
+                        key={task.id}
+                        className={cn(
+                          "h-1.5 w-1.5 rounded-full",
+                          task.status === "completed"
+                            ? "bg-[var(--success)]"
+                            : "bg-[var(--primary)]",
+                        )}
+                      />
+                    ))}
+                  </div>
+                ) : null}
                 {done > 0 ? (
                   <CheckCircle2 className="absolute bottom-1 right-1 h-2.5 w-2.5 text-[var(--success)]" />
                 ) : null}
@@ -247,7 +262,7 @@ export function CalendarView({
         <Card>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-muted">Selected day</p>
+              <p className="text-2xs uppercase tracking-[0.16em] text-muted">Selected day</p>
               <p className="mt-1 text-lg font-semibold">
                 {new Date(`${selected}T12:00:00`).toLocaleDateString("en", {
                   weekday: "long",
@@ -261,7 +276,7 @@ export function CalendarView({
             </Badge>
           </div>
 
-          <div className="mt-4 flex items-center justify-between text-[11px] text-muted">
+          <div className="mt-4 flex items-center justify-between text-xs text-muted">
             <span>Task completion</span>
             <span>
               {selectedTasks.filter((task) => task.status === "completed").length}/
@@ -313,13 +328,13 @@ export function CalendarView({
                     <div className="min-w-0 flex-1">
                       <p
                         className={cn(
-                          "text-[13px] font-medium",
+                          "text-sm font-medium",
                           done && "text-muted line-through",
                         )}
                       >
                         {task.title}
                       </p>
-                      <p className="text-[10px] text-muted">
+                      <p className="text-2xs text-muted">
                         <span style={{ color: meta?.color }}>
                           {task.categoryLabel ?? meta?.label}
                         </span>{" "}
@@ -340,14 +355,13 @@ export function CalendarView({
         </Card>
 
         <Card padding="sm">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+          <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-muted">
             How to read this
           </p>
           <p className="mt-2 text-xs leading-relaxed text-muted">
-            The darker bar shows more completed study minutes from{" "}
-            <span className="font-mono text-[10px]">study_sessions</span>. Tasks come
-            from your planner. Nothing here is decorative — it is all your own
-            records.
+            The darker a day, the more completed study minutes it holds. Tasks
+            come from your planner. Nothing here is decorative — it is all your
+            own records.
           </p>
         </Card>
       </div>

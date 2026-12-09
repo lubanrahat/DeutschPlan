@@ -208,7 +208,7 @@ export function PlannerBoard({
                 day: "numeric",
               })}
             </p>
-            <p className="text-[11px] text-muted">
+            <p className="text-2xs text-muted">
               {data.tasks.length} tasks · {formatMinutes(totalPlanned)} planned ·{" "}
               {totalDone} done
             </p>
@@ -241,17 +241,17 @@ export function PlannerBoard({
             <div
               key={day.key}
               className={cn(
-                "flex min-h-52 flex-col rounded-2xl border p-3",
+                "flex min-h-40 flex-col rounded-2xl border p-3 lg:min-h-52",
                 day.isToday
-                  ? "border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary-soft)_45%,transparent)]"
-                  : "border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_40%,transparent)]",
+                  ? "border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary-soft)_55%,var(--card-solid))]"
+                  : "border-[var(--card-border)] bg-[var(--card-solid)]",
               )}
             >
               <div className="flex items-start justify-between">
                 <div>
                   <p
                     className={cn(
-                      "text-[10px] font-semibold uppercase tracking-[0.16em]",
+                      "text-2xs font-semibold uppercase tracking-[0.16em]",
                       day.isToday ? "text-[var(--primary)]" : "text-muted",
                     )}
                   >
@@ -259,7 +259,7 @@ export function PlannerBoard({
                   </p>
                   <p className="text-xl font-semibold tracking-tight">
                     {day.dayNumber}
-                    <span className="ml-1 text-[10px] font-normal text-muted">
+                    <span className="ml-1 text-2xs font-normal text-muted">
                       {day.month}
                     </span>
                   </p>
@@ -273,13 +273,18 @@ export function PlannerBoard({
                 </button>
               </div>
 
-              <div className="mt-2">
-                <div className="flex items-center justify-between text-[10px] text-muted">
-                  <span>
+              <div className="mt-2 text-2xs text-muted">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="whitespace-nowrap">
                     {formatMinutes(minutes)} / {formatMinutes(target)}
                   </span>
-                  <span>{plannedMinutes ? `${formatMinutes(plannedMinutes)} planned` : ""}</span>
+                  <span className="tabular-nums">{percent}%</span>
                 </div>
+                <p className="mt-0.5 h-4 truncate">
+                  {plannedMinutes
+                    ? `${formatMinutes(plannedMinutes)} planned`
+                    : "\u00A0"}
+                </p>
                 <Progress value={percent} className="mt-1 h-1" />
               </div>
 
@@ -287,7 +292,7 @@ export function PlannerBoard({
                 {tasks.length === 0 ? (
                   <button
                     onClick={() => setDialogDate(day.key)}
-                    className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--card-border-strong)] py-4 text-[11px] text-muted transition-colors hover:border-[var(--primary)] hover:text-primary"
+                    className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--card-border-strong)] py-4 text-xs text-muted transition-colors hover:border-[var(--primary)] hover:text-primary"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add task
@@ -296,20 +301,31 @@ export function PlannerBoard({
                   tasks.map((task) => {
                     const meta = categoryMeta[task.categorySlug ?? "revision"];
                     const done = task.status === "completed";
+                    const priority = priorityMeta[task.priority];
+                    const urgent =
+                      task.priority === "urgent" || task.priority === "high";
                     return (
                       <div
                         key={task.id}
                         className={cn(
-                          "group rounded-lg border border-[var(--card-border)] bg-[var(--card-solid)]/60 p-2",
+                          "group rounded-lg border border-[var(--card-border)] bg-[var(--background-elevated)] p-2",
                           done && "opacity-60",
                         )}
+                        style={
+                          urgent
+                            ? {
+                                borderLeftWidth: 3,
+                                borderLeftColor: priority?.color,
+                              }
+                            : undefined
+                        }
                       >
                         <div className="flex items-start gap-1.5">
                           <button
                             onClick={() => toggle.mutate(task)}
                             disabled={toggle.isPending}
                             className={cn(
-                              "mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[4px] border",
+                              "mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-[4px] border",
                               done
                                 ? "border-transparent bg-[var(--success)] text-white"
                                 : "border-[var(--card-border-strong)]",
@@ -320,25 +336,27 @@ export function PlannerBoard({
                           </button>
                           <p
                             className={cn(
-                              "line-clamp-2 text-[11px] font-medium leading-snug",
+                              "line-clamp-2 text-xs font-medium leading-snug",
                               done && "text-muted line-through",
                             )}
                           >
                             {task.title}
                           </p>
                         </div>
-                        <div className="mt-1 flex items-center gap-1.5 pl-5 text-2xs text-muted">
-                          <span style={{ color: meta?.color }}>
+                        <div className="mt-1 flex items-center gap-1.5 text-2xs text-muted">
+                          <span
+                            className="min-w-0 truncate"
+                            style={{ color: meta?.color }}
+                          >
                             {task.categoryLabel ?? meta?.label}
                           </span>
-                          <span>·</span>
-                          <span>{task.estimatedMinutes}m</span>
-                          {task.priority === "urgent" || task.priority === "high" ? (
-                            <span
-                              className="ml-auto font-medium"
-                              style={{ color: priorityMeta[task.priority]?.color }}
-                            >
-                              {priorityMeta[task.priority]?.label}
+                          <span className="shrink-0">·</span>
+                          <span className="shrink-0">
+                            {task.estimatedMinutes}m
+                          </span>
+                          {urgent ? (
+                            <span className="sr-only">
+                              Priority {priority?.label}
                             </span>
                           ) : null}
                         </div>

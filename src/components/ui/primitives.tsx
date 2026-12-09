@@ -29,7 +29,7 @@ const buttonVariants = cva(
       size: {
         sm: "h-9 px-3 text-xs",
         md: "h-10 px-4",
-        lg: "h-12 px-6 text-[15px]",
+        lg: "h-12 px-6 text-base",
         icon: "h-10 w-10",
         iconSm: "h-9 w-9",
       },
@@ -78,7 +78,8 @@ const cardVariants = cva("rounded-2xl", {
   variants: {
     variant: {
       glass: "glass",
-      strong: "glass-strong",
+      strong:
+        "border border-[var(--card-border-strong)] bg-[var(--card-solid)] shadow-[0_24px_60px_-38px_rgba(var(--shadow-color),0.55)]",
       solid: "border bg-[var(--card-solid)]",
       plain: "",
     },
@@ -260,7 +261,7 @@ export function Progress({
     >
       <div
         className={cn(
-          "h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,var(--primary),color-mix(in_srgb,var(--primary)_60%,var(--accent)))] transition-transform duration-500 ease-brand",
+          "h-full w-full origin-left rounded-full bg-[var(--primary)] transition-transform duration-500 ease-brand",
           indicatorClassName,
         )}
         style={{ transform: `scaleX(${clamped / 100})` }}
@@ -391,10 +392,10 @@ export function StatCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-2xs font-medium uppercase tracking-[0.14em] text-muted">
+          <p className="min-h-[2.6em] text-2xs font-medium uppercase leading-[1.3] tracking-[0.14em] text-muted sm:min-h-0 sm:leading-normal">
             {label}
           </p>
-          <p className="mt-2 truncate text-2xl font-semibold tracking-tight">
+          <p className="mt-2 line-clamp-2 text-2xl font-semibold tracking-tight">
             {value}
           </p>
           {hint ? (

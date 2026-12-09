@@ -230,7 +230,7 @@ export function PracticeStudio({
                 <Icon className="h-4 w-4" />
               </span>
               <p className="mt-3 text-sm font-semibold">{item.label}</p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+              <p className="mt-0.5 text-xs leading-relaxed text-muted">
                 {item.description}
               </p>
             </button>
@@ -239,8 +239,7 @@ export function PracticeStudio({
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-        <Card variant="strong" className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,var(--primary-soft),transparent_55%)]" />
+        <Card variant="strong">
           <div className="relative">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Badge tone="primary">
@@ -292,7 +291,7 @@ export function PracticeStudio({
           <div>
             <p className="text-sm font-semibold">Recent sessions</p>
             <p className="text-xs text-muted">
-              Straight from your study_sessions table.
+              Straight from your saved study sessions.
             </p>
           </div>
           <Badge tone="neutral">{recentSessions.length} records</Badge>

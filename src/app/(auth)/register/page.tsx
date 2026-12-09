@@ -12,7 +12,7 @@ export default async function RegisterPage() {
 
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+      <p className="text-2xs font-semibold uppercase tracking-[0.22em] text-primary">
         Los geht&apos;s
       </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">
