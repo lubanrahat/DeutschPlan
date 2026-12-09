@@ -47,13 +47,15 @@ export function BrandMark({
 export function Brand({
   className,
   compact = false,
+  href = "/dashboard",
 }: {
   className?: string;
   compact?: boolean;
+  href?: string;
 }) {
   return (
     <Link
-      href="/dashboard"
+      href={href}
       className={cn("group flex items-center gap-3", className)}
       aria-label="DeutschPlan home"
     >
