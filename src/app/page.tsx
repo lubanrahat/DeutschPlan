@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 import { FlashcardDemo } from "@/components/landing/flashcard-demo";
 import { HeroDemo } from "@/components/landing/hero-demo";
+import { HeroSky } from "@/components/landing/hero-sky";
 import { SiteNavbar } from "@/components/landing/site-navbar";
 import { Badge, Button } from "@/components/ui/primitives";
 import { getSession } from "@/lib/auth-server";
@@ -112,51 +113,57 @@ export default async function LandingPage() {
 
       <main id="main">
         {/* Hero: the product frame is the argument, not a screenshot. */}
-        <section className="mx-auto w-full max-w-6xl px-5 pb-12 pt-12 sm:px-8 sm:pb-16 lg:pb-24 lg:pt-16">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 xl:gap-12">
-            <div className="animate-fade-up">
-              <Badge tone="primary">
-                <Sparkles className="h-3 w-3" />
-                A calmer way to learn German
-              </Badge>
-              <h1 className="mt-5 text-balance text-[2.6rem] font-semibold leading-[1.03] tracking-[-0.045em] sm:text-[3.5rem] lg:text-[3.55rem] xl:text-[4rem]">
-                From <span className="text-[var(--primary)]">„Hallo“</span> to
-                fluent — with a plan that actually holds.
-              </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
-                DeutschPlan combines a CEFR roadmap, daily planning, FSRS
-                flashcards, grammar practice and honest analytics in one
-                premium workspace. Learn less randomly. Progress more visibly.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg">
-                  <Link href={session ? "/dashboard" : "/register"}>
-                    {session ? "Continue learning" : "Create your plan"}
-                    <ArrowRight />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="secondary">
-                  <Link href="/login">Try the demo account</Link>
-                </Button>
+        <section className="relative isolate -mt-14 overflow-hidden pb-12 pt-[6.5rem] sm:pb-16 sm:pt-[7.5rem] lg:pb-24">
+          <HeroSky />
+          <div className="relative mx-auto w-full max-w-6xl px-5 sm:px-8">
+            <div className="grid items-center gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 xl:gap-12">
+              <div className="animate-fade-up">
+                <Badge
+                  tone="primary"
+                  className="border-[var(--card-border)] bg-[color-mix(in_srgb,var(--card-solid)_80%,transparent)] backdrop-blur-sm"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  A calmer way to learn German
+                </Badge>
+                <h1 className="mt-5 text-balance text-[2.6rem] font-semibold leading-[1.03] tracking-[-0.045em] sm:text-[3.5rem] lg:text-[3.55rem] xl:text-[4rem]">
+                  From <span className="text-[var(--primary)]">„Hallo“</span> to
+                  fluent — with a plan that actually holds.
+                </h1>
+                <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
+                  DeutschPlan combines a CEFR roadmap, daily planning, FSRS
+                  flashcards, grammar practice and honest analytics in one
+                  premium workspace. Learn less randomly. Progress more visibly.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Button asChild size="lg">
+                    <Link href={session ? "/dashboard" : "/register"}>
+                      {session ? "Continue learning" : "Create your plan"}
+                      <ArrowRight />
+                    </Link>
+                  </Button>
+                  <Button asChild size="lg" variant="secondary">
+                    <Link href="/login">Try the demo account</Link>
+                  </Button>
+                </div>
+                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-muted">
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
+                    Real PostgreSQL records
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
+                    FSRS-6 scheduling
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
+                    Light &amp; dark
+                  </span>
+                </div>
               </div>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-muted">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
-                  Real PostgreSQL records
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
-                  FSRS-6 scheduling
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
-                  Light &amp; dark
-                </span>
-              </div>
-            </div>
 
-            <div className="animate-fade-up [animation-delay:120ms] lg:-mr-8 xl:-mr-12">
-              <HeroDemo />
+              <div className="animate-fade-up [animation-delay:120ms] lg:-mr-8 xl:-mr-12">
+                <HeroDemo />
+              </div>
             </div>
           </div>
         </section>
