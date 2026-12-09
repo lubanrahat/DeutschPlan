@@ -333,8 +333,8 @@ function PreferencesForm({ settings }: { settings: Settings }) {
         <div>
           <CardTitle>Study preferences</CardTitle>
           <CardDescription>
-            Defaults for your planner, timer and reminders. Saved to{" "}
-            <span className="font-mono text-xs">user_settings</span>.
+            Defaults for your planner, timer and reminders. Saved to your
+            account.
           </CardDescription>
         </div>
         <Badge tone="primary">
