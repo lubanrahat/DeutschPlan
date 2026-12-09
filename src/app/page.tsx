@@ -10,10 +10,9 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Brand } from "@/components/brand";
 import { FlashcardDemo } from "@/components/landing/flashcard-demo";
 import { HeroDemo } from "@/components/landing/hero-demo";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteNavbar } from "@/components/landing/site-navbar";
 import { Badge, Button } from "@/components/ui/primitives";
 import { getSession } from "@/lib/auth-server";
 import { cn } from "@/lib/utils";
@@ -109,62 +108,7 @@ export default async function LandingPage() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-[var(--card-border)] bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
-          <Brand href="/" compact className="min-[380px]:hidden" />
-          <Brand href="/" className="hidden min-[380px]:flex" />
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-7 text-sm text-muted md:flex"
-          >
-            <a
-              href="#product"
-              className="transition-colors hover:text-foreground"
-            >
-              Product
-            </a>
-            <a
-              href="#roadmap"
-              className="transition-colors hover:text-foreground"
-            >
-              Roadmap
-            </a>
-            <a
-              href="#method"
-              className="transition-colors hover:text-foreground"
-            >
-              Method
-            </a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            {session ? (
-              <Button asChild size="sm">
-                <Link href="/dashboard">
-                  <span className="hidden min-[380px]:inline">
-                    Open dashboard
-                  </span>
-                  <span className="min-[380px]:hidden">Dashboard</span>
-                </Link>
-              </Button>
-            ) : (
-              <>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="hidden sm:inline-flex"
-                >
-                  <Link href="/login">Sign in</Link>
-                </Button>
-                <Button asChild size="sm">
-                  <Link href="/register">Start free</Link>
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <SiteNavbar signedIn={Boolean(session)} />
 
       <main id="main">
         {/* Hero: the product frame is the argument, not a screenshot. */}
