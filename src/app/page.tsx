@@ -113,7 +113,7 @@ export default async function LandingPage() {
 
       <main id="main">
         {/* Hero: the product frame is the argument, not a screenshot. */}
-        <section className="relative isolate -mt-14 overflow-hidden pb-12 pt-[6.5rem] sm:pb-16 sm:pt-[7.5rem] lg:pb-24">
+        <section className="relative isolate -mt-14 overflow-hidden pb-12 pt-26 sm:pb-16 sm:pt-30 lg:pb-24">
           <HeroSky />
           <div className="relative mx-auto w-full max-w-6xl px-5 sm:px-8">
             <div className="grid items-center gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 xl:gap-12">
